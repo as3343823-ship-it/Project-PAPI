@@ -1,0 +1,30 @@
+# Local history and editor state
+.history/
+.claude/
+.vscode/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated files
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.expo/
+dist/
+build/
+web-build/
+*.tsbuildinfo
+
+# Local uploads and generated ML models
+backend/uploads/
+backend/services/ai/models/
+
+# OS and logs
+.DS_Store
+Thumbs.db
+*.log
