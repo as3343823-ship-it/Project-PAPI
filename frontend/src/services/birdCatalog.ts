@@ -7,6 +7,17 @@
 import { API_BASE_URL } from './env';
 import specialBirds from '../data/specialBirds.json';
 
+export type BirdMedia = {
+  kind: string;
+  url: string;
+  title?: string | null;
+  credit?: string | null;
+  license?: string | null;
+  sourceUrl?: string | null;
+  mimeType?: string | null;
+  isPrimary?: boolean;
+};
+
 export type Bird = {
   id: string;
   name: string;
@@ -25,6 +36,10 @@ export type Bird = {
   scientificSource?: string;
   orderName?: string;
   familyName?: string;
+  /** URL direta do áudio (canto), quando disponível. */
+  audioUrl?: string;
+  /** Lista de media da espécie (imagens e áudios). */
+  media?: BirdMedia[];
 };
 
 export type BirdListPage = {
@@ -102,9 +117,30 @@ interface ApiBird {
   scientific_source?: string;
   order_name?: string;
   family_name?: string;
+  bird_media?: Array<{
+    kind?: string;
+    url?: string;
+    title?: string | null;
+    credit?: string | null;
+    license?: string | null;
+    source_url?: string | null;
+    mime_type?: string | null;
+    is_primary?: boolean;
+  }>;
 }
 
 function apiToBird(data: ApiBird): Bird {
+  const mediaList: BirdMedia[] = (data.bird_media ?? []).map((m) => ({
+    kind: m.kind ?? '',
+    url: m.url ?? '',
+    title: m.title ?? undefined,
+    credit: m.credit ?? undefined,
+    license: m.license ?? undefined,
+    sourceUrl: m.source_url ?? undefined,
+    mimeType: m.mime_type ?? undefined,
+    isPrimary: m.is_primary ?? false,
+  }));
+  const audio = mediaList.find((m) => m.kind === 'audio');
   return {
     id: data.id || data.common_name || 'sem-identificador',
     name: data.common_name || data.name || data.scientific_name || 'Espécie sem nome verificado',
@@ -121,6 +157,8 @@ function apiToBird(data: ApiBird): Bird {
     scientificSource: data.scientific_source || undefined,
     orderName: data.order_name || undefined,
     familyName: data.family_name || undefined,
+    audioUrl: audio?.url ?? undefined,
+    media: mediaList.length ? mediaList : undefined,
   };
 }
 

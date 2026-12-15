@@ -5,10 +5,11 @@
  * aplica o visual de referência (cards 40% imagem / 60% metadados, cores
  * cerulean-sky / vermilion-action).
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { Audio } from 'expo-av';
 
 import { useAppState, Bird, useCatalogBirds, loadBirdById, DEFAULT_BIRDS } from '../screens';
 import { birdPhotoCredit, parseFieldGuide, capitalizeFirstLetter } from './fieldGuideHelpers';
@@ -29,6 +30,18 @@ export function BirdScreen({ birdId }: { birdId?: string }) {
   const [bird, setBird] = useState<Bird | null>(null);
   const [loadState, setLoadState] = useState<'loading' | 'success' | 'not_found' | 'error'>('loading');
   const [toast, setToast] = useState<string | null>(null);
+  const [sound, setSound] = useState<Audio.Sound | null>(null);
+  const audioRef = useRef<Audio.Sound | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.stopAsync().catch(() => {});
+        audioRef.current.unloadAsync().catch(() => {});
+      }
+    };
+  }, []);
+
   const hideToast = useCallback(() => setToast(null), []);
 
   const applyResolved = (resolved: Bird | null) => {
@@ -132,11 +145,32 @@ export function BirdScreen({ birdId }: { birdId?: string }) {
     setToast(saved ? 'Removida das favoritas' : 'Guardada nas favoritas');
   };
 
-  const playSong = () => {
-    Alert.alert(
-      'Canto não disponível',
-      'Ainda não existem gravações licenciadas para esta espécie. A descrição do canto está na secção «Canto».',
-    );
+  const playSong = async () => {
+    const audioUrl = resolvedBird.audioUrl;
+    if (!audioUrl) {
+      Alert.alert(
+        'Canto não disponível',
+        'Ainda não existem gravações licenciadas para esta espécie. A descrição do canto está na secção «Canto».',
+      );
+      return;
+    }
+    try {
+      if (audioRef.current) {
+        await audioRef.current.stopAsync();
+        await audioRef.current.unloadAsync();
+      }
+      const { sound: newSound } = await Audio.Sound.createAsync(
+        { uri: audioUrl },
+        { shouldPlay: true, isLooping: false },
+      );
+      audioRef.current = newSound;
+      setSound(newSound);
+    } catch {
+      Alert.alert(
+        'Não foi possível reproduzir o áudio',
+        'Verifique a conexão e tente novamente mais tarde.',
+      );
+    }
   };
 
   const narrative = [
@@ -188,10 +222,10 @@ export function BirdScreen({ birdId }: { birdId?: string }) {
         <View style={styles.summaryCard}>
           <Text style={styles.summaryLabel}>EM RESUMO</Text>
           <Text style={styles.summaryText}>{summary}</Text>
-          <TouchableOpacity onPress={playSong} accessibilityRole="button" accessibilityLabel="Ouvir o canto" style={styles.songButton}>
-            <Ionicons name="play" size={14} color={atlasColors.ceruleanSky} />
+          <TouchableOpacity onPress={playSong} accessibilityRole="button" accessibilityLabel={resolvedBird.audioUrl ? 'Ouvir o canto da espécie' : 'Ouvir o canto (indisponível)'} style={styles.songButton}>
+            <Ionicons name={resolvedBird.audioUrl ? 'play' : 'play-outline'} size={14} color={resolvedBird.audioUrl ? atlasColors.vermilionAction : atlasColors.lightOnSurfaceVariant} />
             <Text style={styles.songText}>Ouvir o canto</Text>
-            <Text style={styles.songNote}>áudio em preparação</Text>
+            <Text style={styles.songNote}>{resolvedBird.audioUrl ? 'áudio disponível' : 'áudio em preparação'}</Text>
           </TouchableOpacity>
         </View>
 
