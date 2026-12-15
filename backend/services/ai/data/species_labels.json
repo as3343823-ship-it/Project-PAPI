@@ -1,0 +1,511 @@
+{
+  "source": "supabase:birds",
+  "supabase_url": "http://127.0.0.1:54321",
+  "count": 72,
+  "labels": [
+    {
+      "bird_id": "d23dfcbb-e455-5d1f-b0bb-8906229a537c",
+      "common_name": "Andorinha-das-barreiras de Brazza",
+      "scientific_name": "Phedina brazzae",
+      "binomial": "Phedina brazzae",
+      "prompt": "a photo of a Phedina brazzae bird"
+    },
+    {
+      "bird_id": "43731262-eaa0-5763-a438-6eb6e72779a5",
+      "common_name": "Andorinha-preta-e-ruiva",
+      "scientific_name": "Hirundo nigrorufa",
+      "binomial": "Hirundo nigrorufa",
+      "prompt": "a photo of a Hirundo nigrorufa bird"
+    },
+    {
+      "bird_id": "d12f6680-3c4c-5e47-8c5f-30157bfa6ae7",
+      "common_name": "Andorinha-rupestre-de-cara-vermelha",
+      "scientific_name": "Petrochelidon rufigula",
+      "binomial": "Petrochelidon rufigula",
+      "prompt": "a photo of a Petrochelidon rufigula bird"
+    },
+    {
+      "bird_id": "a4370e16-81a7-5e22-b8de-b5bf34aef3f1",
+      "common_name": "Andorinhão da Loanda",
+      "scientific_name": "Apus horus toulsoni/fuscobrunneus",
+      "binomial": "Apus horus",
+      "prompt": "a photo of a Apus horus bird"
+    },
+    {
+      "bird_id": "414ff6df-9b96-5650-991a-d4e710b0b6ac",
+      "common_name": "Andorinhão de Bioko",
+      "scientific_name": "Apus barbatus sladeniae",
+      "binomial": "Apus barbatus",
+      "prompt": "a photo of a Apus barbatus bird"
+    },
+    {
+      "bird_id": "6bb0984e-8974-50bb-b9b0-a93b5f7baa2c",
+      "common_name": "Asa-verde-de-colar-branco",
+      "scientific_name": "Nesocharis ansorgei",
+      "binomial": "Nesocharis ansorgei",
+      "prompt": "a photo of a Nesocharis ansorgei bird"
+    },
+    {
+      "bird_id": "7e1b6c05-c974-5e83-b778-68c7f55aecb6",
+      "common_name": "Atacador-preto da Gabela",
+      "scientific_name": "Prionops gabela",
+      "binomial": "Prionops gabela",
+      "prompt": "a photo of a Prionops gabela bird"
+    },
+    {
+      "bird_id": "46c8eaae-0281-56b8-a2f4-1fd1b8f6de3f",
+      "common_name": "Barbaças de Anchieta",
+      "scientific_name": "Stactolaema anchietae",
+      "binomial": "Stactolaema anchietae",
+      "prompt": "a photo of a Stactolaema anchietae bird"
+    },
+    {
+      "bird_id": "f35e7fc6-d639-50aa-ae4c-aac1e4c09738",
+      "common_name": "Barbaças-de-barriga-branca",
+      "scientific_name": "Lybius [leucocephalus] leucogaster",
+      "binomial": "Lybius leucocephalus",
+      "prompt": "a photo of a Lybius leucocephalus bird"
+    },
+    {
+      "bird_id": "79f09020-4912-584d-8bb9-1ffb234f78f8",
+      "common_name": "Barbaças-de-garganta-pálida",
+      "scientific_name": "Gymnobucco calvus vernayi",
+      "binomial": "Gymnobucco calvus",
+      "prompt": "a photo of a Gymnobucco calvus bird"
+    },
+    {
+      "bird_id": "600e4630-5fdc-5cdb-a682-53410b9f1fb6",
+      "common_name": "Batis-da Margaret",
+      "scientific_name": "Batis margaritae",
+      "binomial": "Batis margaritae",
+      "prompt": "a photo of a Batis margaritae bird"
+    },
+    {
+      "bird_id": "019d694d-69b6-5b94-9a05-8493d13fe1bf",
+      "common_name": "Batis-de Angola",
+      "scientific_name": "Batis minulla",
+      "binomial": "Batis minulla",
+      "prompt": "a photo of a Batis minulla bird"
+    },
+    {
+      "bird_id": "edbbc4a2-a08f-5129-85b9-47e7f0898f8c",
+      "common_name": "Beija-flor de Bannerman",
+      "scientific_name": "Cyanomitra bannermani",
+      "binomial": "Cyanomitra bannermani",
+      "prompt": "a photo of a Cyanomitra bannermani bird"
+    },
+    {
+      "bird_id": "5e0988b0-6a5b-5f6a-a28f-38125ef3f51c",
+      "common_name": "Beija-flor de Bocage",
+      "scientific_name": "Nectarinia bocagii",
+      "binomial": "Nectarinia bocagii",
+      "prompt": "a photo of a Nectarinia bocagii bird"
+    },
+    {
+      "bird_id": "75295889-34d7-59ea-91ae-854e8de25455",
+      "common_name": "Beija-flor de Oustalet",
+      "scientific_name": "Cinnyris oustaleti",
+      "binomial": "Cinnyris oustaleti",
+      "prompt": "a photo of a Cinnyris oustaleti bird"
+    },
+    {
+      "bird_id": "f6cecca8-69e4-5efa-9972-ace8bd6bbfc6",
+      "common_name": "Beija-flor-da-montanha",
+      "scientific_name": "Cinnyris ludovicensis",
+      "binomial": "Cinnyris ludovicensis",
+      "prompt": "a photo of a Cinnyris ludovicensis bird"
+    },
+    {
+      "bird_id": "b79e9d8f-3f02-51aa-a1ab-f4542e4dd574",
+      "common_name": "Bico-de-lacre de Angola",
+      "scientific_name": "Coccopygia [melanotis] bocagei",
+      "binomial": "Coccopygia melanotis",
+      "prompt": "a photo of a Coccopygia melanotis bird"
+    },
+    {
+      "bird_id": "1b69310c-9787-5185-9dea-8db91bad5245",
+      "common_name": "Bico-longo de Angola",
+      "scientific_name": "Macrosphenus pulitzeri",
+      "binomial": "Macrosphenus pulitzeri",
+      "prompt": "a photo of a Macrosphenus pulitzeri bird"
+    },
+    {
+      "bird_id": "8ecaa0d9-5b93-5af3-b999-d973ec09b445",
+      "common_name": "Bulbul-picanço",
+      "scientific_name": "Neolestes torquatus",
+      "binomial": "Neolestes torquatus",
+      "prompt": "a photo of a Neolestes torquatus bird"
+    },
+    {
+      "bird_id": "84f5fab3-4762-52c8-a0bc-b250444d80bf",
+      "common_name": "Camaroptera de Angola",
+      "scientific_name": "Camaroptera brevicaudata harterti",
+      "binomial": "Camaroptera brevicaudata",
+      "prompt": "a photo of a Camaroptera brevicaudata bird"
+    },
+    {
+      "bird_id": "b9eaff0d-f701-5288-8599-4e4d0bf5c794",
+      "common_name": "Canário de Benguela",
+      "scientific_name": "Crithagra [gularis] benguellensis",
+      "binomial": "Crithagra gularis",
+      "prompt": "a photo of a Crithagra gularis bird"
+    },
+    {
+      "bird_id": "40de56a1-5d94-5d77-ab88-a2ffe20d1664",
+      "common_name": "Canário-de-faces-pretas",
+      "scientific_name": "Crithagra capistrata",
+      "binomial": "Crithagra capistrata",
+      "prompt": "a photo of a Crithagra capistrata bird"
+    },
+    {
+      "bird_id": "cd7b16fe-2f84-59c0-ad75-924aaca8d264",
+      "common_name": "Cardeal-tecelão de Angola",
+      "scientific_name": "Euplectes aureus",
+      "binomial": "Euplectes aureus",
+      "prompt": "a photo of a Euplectes aureus bird"
+    },
+    {
+      "bird_id": "6d7e93ee-5d63-5fc5-9452-23885a23cd88",
+      "common_name": "Chasco-das-furnas",
+      "scientific_name": "Cossypha ansorgei",
+      "binomial": "Cossypha ansorgei",
+      "prompt": "a photo of a Cossypha ansorgei bird"
+    },
+    {
+      "bird_id": "caef9922-b752-52fb-a256-e93b2e261f62",
+      "common_name": "Chasco-formigueiro do Congo",
+      "scientific_name": "Myrmecocichla tholloni",
+      "binomial": "Myrmecocichla tholloni",
+      "prompt": "a photo of a Myrmecocichla tholloni bird"
+    },
+    {
+      "bird_id": "1c70441d-1729-53ba-b57c-5253333bf7ca",
+      "common_name": "Cinzentinho de Angola",
+      "scientific_name": "Estrilda thomensis",
+      "binomial": "Estrilda thomensis",
+      "prompt": "a photo of a Estrilda thomensis bird"
+    },
+    {
+      "bird_id": "77734c38-fb07-58e0-a6bb-904adb22847b",
+      "common_name": "Cossifa-de-cabeça-branca",
+      "scientific_name": "Cossypha heinrichi",
+      "binomial": "Cossypha heinrichi",
+      "prompt": "a photo of a Cossypha heinrichi bird"
+    },
+    {
+      "bird_id": "c0a22b43-798f-5fbd-a36e-f2cb31240dff",
+      "common_name": "Cotovia de Angola",
+      "scientific_name": "Mirafra angolensis",
+      "binomial": "Mirafra angolensis",
+      "prompt": "a photo of a Mirafra angolensis bird"
+    },
+    {
+      "bird_id": "7e803469-dbf6-525c-b115-987397ca1c03",
+      "common_name": "Cotovia-de-bico-comprido do Namibe",
+      "scientific_name": "Certhilauda subcoronata benguelensis",
+      "binomial": "Certhilauda subcoronata",
+      "prompt": "a photo of a Certhilauda subcoronata bird"
+    },
+    {
+      "bird_id": "35aa85df-fafc-5ac5-87f0-dd90781e1fb8",
+      "common_name": "Cucal do Gabão",
+      "scientific_name": "Centropus anselli",
+      "binomial": "Centropus anselli",
+      "prompt": "a photo of a Centropus anselli bird"
+    },
+    {
+      "bird_id": "ff13a618-f797-5bee-9e47-c4d0c96348a7",
+      "common_name": "Eremomela de Salvadori",
+      "scientific_name": "Eremomela icteropygialis salvadorii",
+      "binomial": "Eremomela icteropygialis",
+      "prompt": "a photo of a Eremomela icteropygialis bird"
+    },
+    {
+      "bird_id": "4e5e459c-739d-5eb0-8d7a-cfe3b9c61a5c",
+      "common_name": "Eremomela-de-colar",
+      "scientific_name": "Eremomela atricollis",
+      "binomial": "Eremomela atricollis",
+      "prompt": "a photo of a Eremomela atricollis bird"
+    },
+    {
+      "bird_id": "12f36440-ce4b-55c7-8103-153c1b94eaad",
+      "common_name": "Estorninho de Benguela",
+      "scientific_name": "Lamprotornis mevesii benguelensis",
+      "binomial": "Lamprotornis mevesii",
+      "prompt": "a photo of a Lamprotornis mevesii bird"
+    },
+    {
+      "bird_id": "f177e8da-51be-53c5-b5ad-d71f2c3f6db0",
+      "common_name": "Estorninho-d'asa-branca",
+      "scientific_name": "Neocichla gutturalis",
+      "binomial": "Neocichla gutturalis",
+      "prompt": "a photo of a Neocichla gutturalis bird"
+    },
+    {
+      "bird_id": "c7160d1c-6a8d-52b4-be68-6992b1fa9544",
+      "common_name": "Estorninho-de-cauda-acuminada",
+      "scientific_name": "Lamprotornis acuticaudus",
+      "binomial": "Lamprotornis acuticaudus",
+      "prompt": "a photo of a Lamprotornis acuticaudus bird"
+    },
+    {
+      "bird_id": "0e90b851-8cf9-538e-8fca-07fd276f4276",
+      "common_name": "Felosa de Laura",
+      "scientific_name": "Phylloscopus laura",
+      "binomial": "Phylloscopus laura",
+      "prompt": "a photo of a Phylloscopus laura bird"
+    },
+    {
+      "bird_id": "855e5535-8ee3-58ca-ba34-083e558960dd",
+      "common_name": "Francolim de Finsch",
+      "scientific_name": "Scleroptila finschi",
+      "binomial": "Scleroptila finschi",
+      "prompt": "a photo of a Scleroptila finschi bird"
+    },
+    {
+      "bird_id": "d99cb566-9b9a-5efc-89bf-a3753dae3968",
+      "common_name": "Francolim-da-montanha",
+      "scientific_name": "Pternistis swierstrai",
+      "binomial": "Pternistis swierstrai",
+      "prompt": "a photo of a Pternistis swierstrai bird"
+    },
+    {
+      "bird_id": "7c27a5f6-453f-547c-bc6d-886fa86b994c",
+      "common_name": "Francolim-de-estrias-cinzentas",
+      "scientific_name": "Pternistis griseostriatus",
+      "binomial": "Pternistis griseostriatus",
+      "prompt": "a photo of a Pternistis griseostriatus bird"
+    },
+    {
+      "bird_id": "21a6542a-dfe4-53e7-964f-98c3c7576971",
+      "common_name": "Fuinha de Angola",
+      "scientific_name": "Cisticola erythrops lepe",
+      "binomial": "Cisticola erythrops",
+      "prompt": "a photo of a Cisticola erythrops bird"
+    },
+    {
+      "bird_id": "ba362ecb-1007-5d36-b891-092e0afcf171",
+      "common_name": "Fuinha do Huambo",
+      "scientific_name": "Cisticola bailunduensis",
+      "binomial": "Cisticola bailunduensis",
+      "prompt": "a photo of a Cisticola bailunduensis bird"
+    },
+    {
+      "bird_id": "215aa334-97ee-5e56-835b-d9dd8d13242c",
+      "common_name": "Fuinha-de-cauda-preta",
+      "scientific_name": "Cisticola melanurus",
+      "binomial": "Cisticola melanurus",
+      "prompt": "a photo of a Cisticola melanurus bird"
+    },
+    {
+      "bird_id": "bec28fe4-5a18-5b60-8261-c1676730b1c5",
+      "common_name": "Fuinha-fervilhante",
+      "scientific_name": "Cisticola anonymus bulliens",
+      "binomial": "Cisticola anonymus",
+      "prompt": "a photo of a Cisticola anonymus bird"
+    },
+    {
+      "bird_id": "e2d6b110-b628-50ae-aa79-e27a4abf0957",
+      "common_name": "Hiliota-da-floresta",
+      "scientific_name": "Hyliota [australis] slatini",
+      "binomial": "Hyliota australis",
+      "prompt": "a photo of a Hyliota australis bird"
+    },
+    {
+      "bird_id": "e648c025-922d-5516-87a2-6f98c09dea70",
+      "common_name": "Noitibó de Angola",
+      "scientific_name": "Caprimulgus ruwenzorii koesteri",
+      "binomial": "Caprimulgus ruwenzorii",
+      "prompt": "a photo of a Caprimulgus ruwenzorii bird"
+    },
+    {
+      "bird_id": "f6a3fd5f-504d-556a-a2de-5ce93a89fa17",
+      "common_name": "Olho-de-carúncula de Angola",
+      "scientific_name": "Platysteira albifrons",
+      "binomial": "Platysteira albifrons",
+      "prompt": "a photo of a Platysteira albifrons bird"
+    },
+    {
+      "bird_id": "ea8eac84-6f46-5ef4-812d-2920b55a0d49",
+      "common_name": "Papa-moscas de Angola",
+      "scientific_name": "Melaenornis brunneus",
+      "binomial": "Melaenornis brunneus",
+      "prompt": "a photo of a Melaenornis brunneus bird"
+    },
+    {
+      "bird_id": "0a0d01f5-daae-5061-8bbe-66115f061d9a",
+      "common_name": "Peito-de-fogo de Ansorge",
+      "scientific_name": "Lagonosticta [rhodopareia] ansorgei",
+      "binomial": "Lagonosticta rhodopareia",
+      "prompt": "a photo of a Lagonosticta rhodopareia bird"
+    },
+    {
+      "bird_id": "6bde8d60-7e32-5c42-9117-91744978babe",
+      "common_name": "Peito-de-fogo de Lândana",
+      "scientific_name": "Lagonosticta rubricata landanae",
+      "binomial": "Lagonosticta rubricata",
+      "prompt": "a photo of a Lagonosticta rubricata bird"
+    },
+    {
+      "bird_id": "93cacd7e-1214-5465-b5c0-72c5504176c1",
+      "common_name": "Picanço de Braun",
+      "scientific_name": "Laniarius brauni",
+      "binomial": "Laniarius brauni",
+      "prompt": "a photo of a Laniarius brauni bird"
+    },
+    {
+      "bird_id": "1047322e-a8a5-51c6-b14c-732da4d7fc34",
+      "common_name": "Picanço de Monteiro",
+      "scientific_name": "Malaconotus monteiri",
+      "binomial": "Malaconotus monteiri",
+      "prompt": "a photo of a Malaconotus monteiri bird"
+    },
+    {
+      "bird_id": "fe33eb18-2b04-54e9-9518-e3f7e94fe3b0",
+      "common_name": "Picanço de Perrin",
+      "scientific_name": "Telophorus viridis viridis",
+      "binomial": "Telophorus viridis",
+      "prompt": "a photo of a Telophorus viridis bird"
+    },
+    {
+      "bird_id": "59641f4f-0e03-5317-af04-25fb4b8f8ebd",
+      "common_name": "Picanço do Amboim",
+      "scientific_name": "Laniarius amboimensis",
+      "binomial": "Laniarius amboimensis",
+      "prompt": "a photo of a Laniarius amboimensis bird"
+    },
+    {
+      "bird_id": "2a0924dc-ed14-53c3-bbc1-3d191ff75a2f",
+      "common_name": "Pintadinho-cinza",
+      "scientific_name": "Euschistospiza cinereovinacea",
+      "binomial": "Euschistospiza cinereovinacea",
+      "prompt": "a photo of a Euschistospiza cinereovinacea bird"
+    },
+    {
+      "bird_id": "b38472ff-561b-591e-9548-5227d0569a1d",
+      "common_name": "Pisco da Gabela",
+      "scientific_name": "Sheppardia gabela",
+      "binomial": "Sheppardia gabela",
+      "prompt": "a photo of a Sheppardia gabela bird"
+    },
+    {
+      "bird_id": "4d68542c-d3b4-56a8-8051-9ae36c5e2973",
+      "common_name": "Pisco de Bocage",
+      "scientific_name": "Sheppardia [bocagei] bocagei",
+      "binomial": "Sheppardia bocagei",
+      "prompt": "a photo of a Sheppardia bocagei bird"
+    },
+    {
+      "bird_id": "c0d55971-0c9f-5474-8bbd-7b0679aa0bf7",
+      "common_name": "Pita-africana",
+      "scientific_name": "Pitta [angolensis] angolensis",
+      "binomial": "Pitta angolensis",
+      "prompt": "a photo of a Pitta angolensis bird"
+    },
+    {
+      "bird_id": "7065b0cc-c686-5f8a-9201-afed6160c523",
+      "common_name": "Rabo-de-junco de Angola",
+      "scientific_name": "Colius castanotus",
+      "binomial": "Colius castanotus",
+      "prompt": "a photo of a Colius castanotus bird"
+    },
+    {
+      "bird_id": "03e5e158-bba8-5c75-abfa-aeb28e76ce36",
+      "common_name": "Rouxinol-do-mato-de-sobrancelha",
+      "scientific_name": "Erythropygia leucosticta",
+      "binomial": "Erythropygia leucosticta",
+      "prompt": "a photo of a Erythropygia leucosticta bird"
+    },
+    {
+      "bird_id": "a34bc13c-bf60-5984-96b2-5debb68e3093",
+      "common_name": "Sentinela de Fülleborn",
+      "scientific_name": "Macronyx fuelleborni",
+      "binomial": "Macronyx fuelleborni",
+      "prompt": "a photo of a Macronyx fuelleborni bird"
+    },
+    {
+      "bird_id": "6816b52d-0760-5601-8da5-d53754cbf496",
+      "common_name": "Sentinela de Grimwood",
+      "scientific_name": "Macronyx grimwoodi",
+      "binomial": "Macronyx grimwoodi",
+      "prompt": "a photo of a Macronyx grimwoodi bird"
+    },
+    {
+      "bird_id": "3a7d294b-b250-5f7c-ae54-60e6122767cb",
+      "common_name": "Tecelão de Bocage",
+      "scientific_name": "Ploceus temporalis",
+      "binomial": "Ploceus temporalis",
+      "prompt": "a photo of a Ploceus temporalis bird"
+    },
+    {
+      "bird_id": "ec7254ec-cc2c-5dc2-a273-95813c2d1d73",
+      "common_name": "Tecelão do Loango",
+      "scientific_name": "Ploceus subpersonatus",
+      "binomial": "Ploceus subpersonatus",
+      "prompt": "a photo of a Ploceus subpersonatus bird"
+    },
+    {
+      "bird_id": "caba5482-b284-51ef-a686-5fac02191018",
+      "common_name": "Tecelão-d'asas-riscadas",
+      "scientific_name": "Ploceus angolensis",
+      "binomial": "Ploceus angolensis",
+      "prompt": "a photo of a Ploceus angolensis bird"
+    },
+    {
+      "bird_id": "bfae5164-12db-5b26-8ee0-f2d3fc05ce8c",
+      "common_name": "Tecelão-de-mento-preto",
+      "scientific_name": "Ploceus nigrimentus",
+      "binomial": "Ploceus nigrimentus",
+      "prompt": "a photo of a Ploceus nigrimentus bird"
+    },
+    {
+      "bird_id": "42c0df07-6d02-5fef-a2e5-18ecdcfff554",
+      "common_name": "Tecelão-pardal-de-dorso-ruivo",
+      "scientific_name": "Plocepasser rufoscapulatus",
+      "binomial": "Plocepasser rufoscapulatus",
+      "prompt": "a photo of a Plocepasser rufoscapulatus bird"
+    },
+    {
+      "bird_id": "15223d4f-152c-58cf-9e1a-dc82f1aab352",
+      "common_name": "Tordo-das-palmeiras-de-cauda-vermelha",
+      "scientific_name": "Cichladusa ruficauda",
+      "binomial": "Cichladusa ruficauda",
+      "prompt": "a photo of a Cichladusa ruficauda bird"
+    },
+    {
+      "bird_id": "a7bc951a-a0c9-5443-90a9-9734185404dc",
+      "common_name": "Turaco de Angola",
+      "scientific_name": "Tauraco erythrolophus",
+      "binomial": "Tauraco erythrolophus",
+      "prompt": "a photo of a Tauraco erythrolophus bird"
+    },
+    {
+      "bird_id": "4f436660-cabc-56e7-bc63-65e976f768b9",
+      "common_name": "Tuta de Angola",
+      "scientific_name": "Phyllastrephus fulviventris",
+      "binomial": "Phyllastrephus fulviventris",
+      "prompt": "a photo of a Phyllastrephus fulviventris bird"
+    },
+    {
+      "bird_id": "c28e4305-2a98-5a36-8eea-f22097ec7c31",
+      "common_name": "Tuta de Falkenstein",
+      "scientific_name": "Chlorocichla falkensteini",
+      "binomial": "Chlorocichla falkensteini",
+      "prompt": "a photo of a Chlorocichla falkensteini bird"
+    },
+    {
+      "bird_id": "05dbac7c-4866-560e-b215-a4c5b4655a05",
+      "common_name": "Tuta-de-cabeça-verde",
+      "scientific_name": "Phyllastrephus [albigularis] viridiceps",
+      "binomial": "Phyllastrephus albigularis",
+      "prompt": "a photo of a Phyllastrephus albigularis bird"
+    },
+    {
+      "bird_id": "ad97e984-8e82-5fc2-a47c-56a85b450832",
+      "common_name": "Tuta-picanço-garganta-amarela",
+      "scientific_name": "Nicator vireo",
+      "binomial": "Nicator vireo",
+      "prompt": "a photo of a Nicator vireo bird"
+    }
+  ]
+}
