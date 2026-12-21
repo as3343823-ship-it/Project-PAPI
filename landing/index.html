@@ -1,21 +1,22 @@
 <!doctype html>
-<html lang="pt-AO">
+<html lang="pt-AO" data-type="software" data-radius="soft" data-buttons="pill" data-motion="true">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Olondjila — Guia de campo das aves de Angola</title>
+  <meta name="title" content="Olondjila — Guia de campo das aves de Angola" />
   <meta name="description" content="Identifica aves de Angola a partir de uma fotografia e explora 72 espécies com notas de campo, taxonomia verificada e proveniência em cada imagem." />
-  <meta name="theme-color" content="#0f2e22" />
-  <script>document.documentElement.classList.add('js');</script>
+  <meta name="og:title" content="Olondjila — Guia de campo das aves de Angola" />
+  <meta name="og:description" content="Identificação por fotografia, 72 espécies e leitura de campo com fontes verificadas." />
+  <meta name="og:type" content="website" />
+  <meta name="og:image" content="assets/species/turaco-de-angola.jpg" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
-  <link rel="apple-touch-icon" href="assets/favicon-192.png" />
-  <meta property="og:title" content="Olondjila — Guia de campo das aves de Angola" />
-  <meta property="og:description" content="Identificação por fotografia, 72 espécies e leitura de campo com fontes verificadas." />
-  <meta property="og:type" content="website" />
-  <meta property="og:image" content="assets/species/lybius-leucocephalus-leucogaster.jpg" />
+  <meta name="theme-color" content="#0f2e22" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Sistema visual: verde-floresta #0f2e22 (marca/natureza), papel #fbf6ec (leitura), latão #a97b35 (ação/foco). Tipografia: serif editorial Georgia/serif para h1 e títulos, sans nativa para corpo e controles. Imagens: full-bleed, uma foto diferente por seção, sem legendas. -->
+
   <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
 
   <header class="site-header" id="topo">
@@ -32,36 +33,20 @@
 
       <nav class="site-nav" id="menu-principal" aria-label="Principal">
         <a href="#como-funciona">A app</a>
-        <a href="#leitura">Leitura</a>
         <a href="#especies">Espécies</a>
         <a href="#proveniencia">Proveniência</a>
-        <a class="btn btn-primary btn-small" data-app href="http://localhost:8081">Abrir a app</a>
+        <a class="btn btn-primary" data-app href="#">Abrir a app</a>
       </nav>
     </div>
   </header>
 
   <main id="conteudo">
-    <!-- HERO -->
-    <section class="hero" id="inicio" aria-labelledby="hero-title">
-      <svg class="hero-contours" viewBox="0 0 1200 800" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-        <g stroke="currentColor" stroke-width="1">
-          <path d="M-80 640c180-80 330-70 470 10s300 90 480 30 330-40 450 40" />
-          <path d="M-80 600c170-70 320-58 460 12s310 86 490 26 320-38 440 42" />
-          <path d="M-80 560c160-58 310-46 450 14s320 82 500 22 310-36 430 44" />
-          <path d="M-80 520c150-46 300-34 440 16s330 78 510 18 300-34 420 46" />
-          <path d="M-80 480c140-34 290-22 430 18s340 74 520 14 290-32 410 48" />
-          <path d="M-80 440c130-22 280-10 420 20s350 70 530 10 280-30 400 50" />
-          <path d="M-80 400c120-10 270 2 410 22s360 66 540 6 270-28 390 52" />
-          <path d="M-80 360c110 2 260 14 400 24s370 62 550 2 260-26 380 54" />
-          <path d="M-80 320c100 14 250 26 390 26s380 58 560-2 250-24 370 56" />
-          <path d="M-80 280c90 26 240 38 380 28s390 54 570-6 240-22 360 58" />
-        </g>
-      </svg>
-      <img class="hero-watermark" src="assets/bird-large.png" alt="" aria-hidden="true" />
-
-      <div class="wrap hero-inner">
+    <!-- HERO — sozinho na primeira tela, full-bleed -->
+    <section class="hero" id="inicio" aria-labelledby="hero-title" style="--h: 1">
+      <img class="hero-image" src="assets/species/turaco-de-angola.jpg" alt="Turaco de Angola em voo sobre a floresta de galeria" />
+      <div class="wrap hero-wrap">
         <div class="hero-copy">
-          <p class="overline overline-light"><span class="rule" aria-hidden="true"></span>Guia de campo · Angola</p>
+          <p class="overline">Guia de campo · Angola</p>
           <h1 id="hero-title">As aves de Angola,<br />ao alcance de um olhar.</h1>
           <p class="hero-lede">
             Fotografa uma ave. A app propõe as espécies mais prováveis do catálogo e abre a ficha
@@ -69,42 +54,18 @@
             fotografia e cada dado têm proveniência.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" data-app href="http://localhost:8081">Abrir a app</a>
+            <a class="btn btn-primary" data-app href="#">Identificar uma ave</a>
             <a class="btn btn-ghost" href="#especies">Explorar as espécies</a>
           </div>
-
-          <dl class="stats" aria-label="Números do catálogo">
-            <div class="stat"><dt>Espécies</dt><dd>72</dd></div>
-            <div class="stat"><dt>Fotografias licenciadas</dt><dd>46</dd></div>
-            <div class="stat"><dt>Com ordem e família</dt><dd>70</dd></div>
-          </dl>
-        </div>
-
-        <div class="hero-visual" aria-hidden="true">
-          <figure class="hero-plate">
-            <img src="assets/species/turaco-de-angola.jpg" alt="" width="640" height="800" />
-          </figure>
-          <figure class="hero-plate-small">
-            <img src="assets/species/cardeal-tecelao-de-angola.jpg" alt="" width="420" height="320" />
-          </figure>
-          <div class="hero-note">
-            <span class="hero-note-label">Endémica de Angola</span>
-            <strong>Turaco de Angola</strong>
-            <em>Tauraco erythrolophus</em>
-            <span class="hero-note-foot">Floresta de galeria · escarpa central</span>
-          </div>
-          <img class="hero-bird" src="assets/bird-gull.png" alt="" />
         </div>
       </div>
-
-      <a class="scroll-cue" href="#como-funciona"><span>Descer para o campo</span><i aria-hidden="true"></i></a>
     </section>
 
-    <!-- COMO FUNCIONA -->
-    <section class="section" id="como-funciona" aria-labelledby="como-title">
+    <!-- COMO FUNCIONA — 1 tela, três passos com fotos próprias -->
+    <section class="section" id="como-funciona" aria-labelledby="como-title" style="--h: 1">
       <div class="wrap">
-        <header class="section-head reveal">
-          <p class="overline"><span class="rule" aria-hidden="true"></span>01 · Como funciona</p>
+        <header class="section-head">
+          <p class="overline">01 · Como funciona</p>
           <h2 id="como-title">Três gestos,<br />uma ave identificada.</h2>
           <p class="section-lede">
             O fluxo foi desenhado para o campo: uma fotografia, uma lista curta de hipóteses e a
@@ -112,242 +73,133 @@
           </p>
         </header>
 
-        <div class="how-grid">
-          <ol class="steps reveal">
-            <li class="step">
-              <span class="step-num">01</span>
-              <div class="step-body">
-                <h3>Fotografar</h3>
-                <p>Enquadra a ave e envia a imagem. O classificador compara-a com as 72 espécies do catálogo e devolve as hipóteses mais próximas.</p>
-              </div>
-            </li>
-            <li class="step">
-              <span class="step-num">02</span>
-              <div class="step-body">
-                <h3>Confirmar</h3>
-                <p>Compara a fotografia com a ficha: bico, cauda, plumagem, habitat e distribuição. As espécies semelhantes ficam lado a lado.</p>
-              </div>
-            </li>
-            <li class="step">
-              <span class="step-num">03</span>
-              <div class="step-body">
-                <h3>Guardar</h3>
-                <p>Guarda a espécie nas favoritas e volta à leitura de campo. As palavras difíceis estão ligadas a um glossário curto.</p>
-              </div>
-            </li>
-          </ol>
-
-          <div class="phone-wrap reveal" style="--d:120ms">
-            <div class="phone" aria-label="Pré-visualização da ficha de identificação">
-              <div class="phone-screen">
-                <div class="phone-bar">
-                  <img src="assets/bird-large.png" alt="" width="18" height="18" />
-                  <span>Olondjila</span>
-                  <span class="phone-dot" aria-hidden="true"></span>
-                </div>
-                <div class="phone-photo">
-                  <img id="phone-photo" src="assets/species/turaco-de-angola.jpg" alt="" width="720" height="720" />
-                  <div class="phone-photo-shade" aria-hidden="true"></div>
-                  <div class="phone-photo-copy">
-                    <span class="phone-kicker">Hipótese principal</span>
-                    <strong id="phone-name">Turaco de Angola</strong>
-                    <em id="phone-sci">Tauraco erythrolophus</em>
-                  </div>
-                </div>
-                <div class="phone-body">
-                  <div class="phone-chips">
-                    <span id="phone-order">Musophagiformes</span>
-                    <span id="phone-family">Musophagidae</span>
-                  </div>
-                  <div class="phone-result">
-                    <span class="phone-result-label">Classificação por imagem</span>
-                    <p id="phone-note">Confirma com a ficha antes de registar. A app assinala quando a confiança é baixa.</p>
-                    <span class="phone-button">Abrir ficha <i aria-hidden="true">→</i></span>
-                  </div>
-                  <div class="phone-line" aria-hidden="true"></div>
-                  <span class="phone-foot">Classificador zero-shot · BioCLIP-2</span>
-                </div>
-              </div>
+        <div class="steps-grid">
+          <article class="step card-link">
+            <div class="step-image">
+              <img src="assets/species/turaco-de-angola.jpg" alt="Fotografar a ave" />
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- LEITURA -->
-    <section class="section section-paper" id="leitura" aria-labelledby="leitura-title">
-      <div class="wrap">
-        <header class="section-head reveal">
-          <p class="overline"><span class="rule" aria-hidden="true"></span>02 · Leitura de campo</p>
-          <h2 id="leitura-title">Ler uma ficha é<br />conversar com o campo.</h2>
-          <p class="section-lede">
-            As fichas não são blocos de texto fechados. As palavras técnicas estão ligadas a um
-            glossário curto: toca numa palavra sublinhada e o significado aparece sem te tirar do
-            parágrafo.
-          </p>
-        </header>
-
-        <div class="reading-card reveal">
-          <figure class="reading-media">
-            <img src="assets/species/pita-africana.jpg" alt="Pita-africana entre a vegetação da floresta" width="800" height="1000" loading="lazy" />
-            <span class="reading-media-label">Ficha · Pittidae</span>
-          </figure>
-
-          <article class="reading-body">
-            <p class="reading-kicker">Pita-africana</p>
-            <h3 class="reading-name">Pitta [angolensis] angolensis</h3>
-            <p class="reading-text">
-              Inconfundível. A
-              <button class="term" type="button" data-term="subespecie">subespécie</button>
-              angolensis tem as partes de cima verde-azuladas,
-              <button class="term" type="button" data-term="flancos">flancos</button>
-              vermelhos e um tom verde-azeitona no peito. Chega a Angola para
-              <button class="term" type="button" data-term="nidificar">nidificar</button>
-              e faz
-              <button class="term" type="button" data-term="paradas">paradas nupciais</button>
-              ao chegar aos locais de nidificação; fora disso, alimenta-se sozinha e em silêncio
-              no chão da floresta, à procura de insetos e outros
-              <button class="term" type="button" data-term="invertebrados">invertebrados</button>.
-            </p>
-
-            <div class="glossary-panel" id="glossario" aria-live="polite">
-              <p class="glossary-cat" id="glossary-cat">Glossário de campo</p>
-              <p class="glossary-term" id="glossary-term">Toca numa palavra sublinhada</p>
-              <p class="glossary-def" id="glossary-def">Cada termo técnico tem uma definição curta, escrita para quem está a começar. O texto principal fica sempre visível.</p>
+            <div class="step-body">
+              <span class="step-num">01</span>
+              <h3>Fotografar</h3>
+              <p>Enquadra a ave e envia a imagem. O classificador compara-a com as 72 espécies do catálogo.</p>
+            </div>
+          </article>
+          <article class="step card-link">
+            <div class="step-image">
+              <img src="assets/species/pita-africana.jpg" alt="Confirmar a espécie" />
+            </div>
+            <div class="step-body">
+              <span class="step-num">02</span>
+              <h3>Confirmar</h3>
+              <p>Compara a fotografia com a ficha: bico, cauda, plumagem, habitat e distribuição.</p>
+            </div>
+          </article>
+          <article class="step card-link">
+            <div class="step-image">
+              <img src="assets/species/beija-flor-da-montanha.jpg" alt="Guardar a espécie" />
+            </div>
+            <div class="step-body">
+              <span class="step-num">03</span>
+              <h3>Guardar</h3>
+              <p>Guarda a espécie nas favoritas e volta à leitura de campo. As palavras difíceis têm glossário.</p>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- ESPÉCIES -->
-    <section class="section" id="especies" aria-labelledby="especies-title">
+    <!-- ESPÉCIES — 2 telas, grelha de fotos diferentes -->
+    <section class="section" id="especies" aria-labelledby="especies-title" style="--h: 2">
       <div class="wrap">
-        <header class="section-head section-head-wide reveal">
-          <div>
-            <p class="overline"><span class="rule" aria-hidden="true"></span>03 · Espécies</p>
-            <h2 id="especies-title">Seis aves<br />para começar.</h2>
-          </div>
+        <header class="section-head">
+          <p class="overline">02 · Espécies</p>
+          <h2 id="especies-title">Seis aves<br />para começar.</h2>
           <p class="section-lede">
             Uma amostra do catálogo, com fotografias de iNaturalist e taxonomia verificada no GBIF.
-            Filtra por habitat ou vê apenas as endémicas de Angola.
           </p>
         </header>
 
-        <div class="filters reveal" role="group" aria-label="Filtrar espécies">
-          <button class="chip" type="button" data-filter="all" aria-pressed="true">Todas <span>6</span></button>
-          <button class="chip" type="button" data-filter="floresta" aria-pressed="false">Floresta <span>4</span></button>
-          <button class="chip" type="button" data-filter="savana" aria-pressed="false">Savana <span>2</span></button>
-          <button class="chip" type="button" data-filter="humidas" aria-pressed="false">Zonas húmidas <span>1</span></button>
-          <button class="chip" type="button" data-filter="endemicas" aria-pressed="false">Endémicas <span>5</span></button>
-        </div>
-
-        <div class="species-grid" id="species-grid">
-          <article class="species-card reveal" data-cats="floresta endemicas">
-            <a class="species-link" href="http://localhost:8081/ficha-ave/a7bc951a-a0c9-5443-90a9-9734185404dc" data-app-path="/ficha-ave/a7bc951a-a0c9-5443-90a9-9734185404dc">
-              <figure class="species-media">
-                <img src="assets/species/turaco-de-angola.jpg" alt="Turaco de Angola" width="800" height="600" loading="lazy" style="object-position: center 38%" />
-                <span class="species-badge">Endémica</span>
-              </figure>
-              <div class="species-body">
-                <p class="species-tax">Musophagiformes · Musophagidae</p>
-                <h3>Turaco de Angola</h3>
-                <p class="species-sci">Tauraco erythrolophus</p>
-                <p class="species-habitat">Floresta e floresta de galeria · escarpa central</p>
-                <span class="species-cta">Ver ficha <i aria-hidden="true">↗</i></span>
-              </div>
-            </a>
+        <div class="species-grid">
+          <article class="species-card card-link">
+            <figure class="species-media">
+              <img src="assets/species/turaco-de-angola.jpg" alt="Turaco de Angola" />
+              <span class="species-badge">Endémica</span>
+            </figure>
+            <div class="species-body">
+              <p class="species-tax">Musophagiformes · Musophagidae</p>
+              <h3>Turaco de Angola</h3>
+              <p class="species-sci">Tauraco erythrolophus</p>
+              <p class="species-habitat">Floresta e floresta de galeria · escarpa central</p>
+            </div>
           </article>
-
-          <article class="species-card reveal" data-cats="savana humidas endemicas" style="--d:60ms">
-            <a class="species-link" href="http://localhost:8081/ficha-ave/cd7b16fe-2f84-59c0-ad75-924aaca8d264" data-app-path="/ficha-ave/cd7b16fe-2f84-59c0-ad75-924aaca8d264">
-              <figure class="species-media">
-                <img src="assets/species/cardeal-tecelao-de-angola.jpg" alt="Cardeal-tecelão de Angola" width="800" height="600" loading="lazy" />
-                <span class="species-badge">Endémica</span>
-              </figure>
-              <div class="species-body">
-                <p class="species-tax">Passeriformes · Ploceidae</p>
-                <h3>Cardeal-tecelão de Angola</h3>
-                <p class="species-sci">Euplectes aureus</p>
-                <p class="species-habitat">Áreas húmidas de gramíneas · planície costeira</p>
-                <span class="species-cta">Ver ficha <i aria-hidden="true">↗</i></span>
-              </div>
-            </a>
+          <article class="species-card card-link">
+            <figure class="species-media">
+              <img src="assets/species/cardeal-tecelao-de-angola.jpg" alt="Cardeal-tecelão de Angola" />
+              <span class="species-badge">Endémica</span>
+            </figure>
+            <div class="species-body">
+              <p class="species-tax">Passeriformes · Ploceidae</p>
+              <h3>Cardeal-tecelão de Angola</h3>
+              <p class="species-sci">Euplectes aureus</p>
+              <p class="species-habitat">Áreas húmidas de gramíneas · planície costeira</p>
+            </div>
           </article>
-
-          <article class="species-card reveal" data-cats="floresta" style="--d:120ms">
-            <a class="species-link" href="http://localhost:8081/ficha-ave/c0d55971-0c9f-5474-8bbd-7b0679aa0bf7" data-app-path="/ficha-ave/c0d55971-0c9f-5474-8bbd-7b0679aa0bf7">
-              <figure class="species-media">
-                <img src="assets/species/pita-africana.jpg" alt="Pita-africana" width="800" height="600" loading="lazy" style="object-position: center 32%" />
-              </figure>
-              <div class="species-body">
-                <p class="species-tax">Passeriformes · Pittidae</p>
-                <h3>Pita-africana</h3>
-                <p class="species-sci">Pitta [angolensis] angolensis</p>
-                <p class="species-habitat">Floresta densa e matos · 300–700 m</p>
-                <span class="species-cta">Ver ficha <i aria-hidden="true">↗</i></span>
-              </div>
-            </a>
+          <article class="species-card card-link">
+            <figure class="species-media">
+              <img src="assets/species/pita-africana.jpg" alt="Pita-africana" />
+            </figure>
+            <div class="species-body">
+              <p class="species-tax">Passeriformes · Pittidae</p>
+              <h3>Pita-africana</h3>
+              <p class="species-sci">Pitta [angolensis] angolensis</p>
+              <p class="species-habitat">Floresta densa e matos · 300–700 m</p>
+            </div>
           </article>
-
-          <article class="species-card reveal" data-cats="floresta endemicas" style="--d:60ms">
-            <a class="species-link" href="http://localhost:8081/ficha-ave/f6cecca8-69e4-5efa-9972-ace8bd6bbfc6" data-app-path="/ficha-ave/f6cecca8-69e4-5efa-9972-ace8bd6bbfc6">
-              <figure class="species-media">
-                <img src="assets/species/beija-flor-da-montanha.jpg" alt="Beija-flor-da-montanha" width="800" height="600" loading="lazy" />
-                <span class="species-badge">Endémica</span>
-              </figure>
-              <div class="species-body">
-                <p class="species-tax">Passeriformes · Nectariniidae</p>
-                <h3>Beija-flor-da-montanha</h3>
-                <p class="species-sci">Cinnyris ludovicensis</p>
-                <p class="species-habitat">Orla de florestas e matos de montanha</p>
-                <span class="species-cta">Ver ficha <i aria-hidden="true">↗</i></span>
-              </div>
-            </a>
+          <article class="species-card card-link">
+            <figure class="species-media">
+              <img src="assets/species/beija-flor-da-montanha.jpg" alt="Beija-flor-da-montanha" />
+              <span class="species-badge">Endémica</span>
+            </figure>
+            <div class="species-body">
+              <p class="species-tax">Passeriformes · Nectariniidae</p>
+              <h3>Beija-flor-da-montanha</h3>
+              <p class="species-sci">Cinnyris ludovicensis</p>
+              <p class="species-habitat">Orla de florestas e matos de montanha</p>
+            </div>
           </article>
-
-          <article class="species-card reveal" data-cats="floresta endemicas" style="--d:120ms">
-            <a class="species-link" href="http://localhost:8081/ficha-ave/f35e7fc6-d639-50aa-ae4c-aac1e4c09738" data-app-path="/ficha-ave/f35e7fc6-d639-50aa-ae4c-aac1e4c09738">
-              <figure class="species-media">
-                <img src="assets/species/lybius-leucocephalus-leucogaster.jpg" alt="Barbaças-de-barriga-branca" width="800" height="600" loading="lazy" style="object-position: center 38%" />
-                <span class="species-badge">Endémica</span>
-              </figure>
-              <div class="species-body">
-                <p class="species-tax">Piciformes · Lybiidae</p>
-                <h3>Barbaças-de-barriga-branca</h3>
-                <p class="species-sci">Lybius [leucocephalus] leucogaster</p>
-                <p class="species-habitat">Miombo e orla de floresta · Lubango</p>
-                <span class="species-cta">Ver ficha <i aria-hidden="true">↗</i></span>
-              </div>
-            </a>
+          <article class="species-card card-link">
+            <figure class="species-media">
+              <img src="assets/species/lybius-leucocephalus-leucogaster.jpg" alt="Barbaças-de-barriga-branca" />
+              <span class="species-badge">Endémica</span>
+            </figure>
+            <div class="species-body">
+              <p class="species-tax">Piciformes · Lybiidae</p>
+              <h3>Barbaças-de-barriga-branca</h3>
+              <p class="species-sci">Lybius [leucocephalus] leucogaster</p>
+              <p class="species-habitat">Miombo e orla de floresta · Lubango</p>
+            </div>
           </article>
-
-          <article class="species-card reveal" data-cats="savana endemicas" style="--d:180ms">
-            <a class="species-link" href="http://localhost:8081/ficha-ave/12f36440-ce4b-55c7-8103-153c1b94eaad" data-app-path="/ficha-ave/12f36440-ce4b-55c7-8103-153c1b94eaad">
-              <figure class="species-media">
-                <img src="assets/species/estorninho-de-benguela.jpg" alt="Estorninho de Benguela" width="800" height="600" loading="lazy" />
-                <span class="species-badge">Endémica</span>
-              </figure>
-              <div class="species-body">
-                <p class="species-tax">Passeriformes · Sturnidae</p>
-                <h3>Estorninho de Benguela</h3>
-                <p class="species-sci">Lamprotornis mevesii benguelensis</p>
-                <p class="species-habitat">Matas de mopane e florestas ripárias</p>
-                <span class="species-cta">Ver ficha <i aria-hidden="true">↗</i></span>
-              </div>
-            </a>
+          <article class="species-card card-link">
+            <figure class="species-media">
+              <img src="assets/species/estorninho-de-benguela.jpg" alt="Estorninho de Benguela" />
+              <span class="species-badge">Endémica</span>
+            </figure>
+            <div class="species-body">
+              <p class="species-tax">Passeriformes · Sturnidae</p>
+              <h3>Estorninho de Benguela</h3>
+              <p class="species-sci">Lamprotornis mevesii benguelensis</p>
+              <p class="species-habitat">Matas de mopane e florestas ripárias</p>
+            </div>
           </article>
         </div>
-
-        <p class="species-status" id="species-status" aria-live="polite">A mostrar 6 espécies.</p>
       </div>
     </section>
 
-    <!-- PROVENIÊNCIA -->
-    <section class="section section-dark" id="proveniencia" aria-labelledby="proveniencia-title">
+    <!-- PROVENIÊNCIA — 1 tela, diagrama de fontes -->
+    <section class="section" id="proveniencia" aria-labelledby="proveniencia-title" style="--h: 1">
       <div class="wrap">
-        <header class="section-head reveal">
-          <p class="overline overline-light"><span class="rule" aria-hidden="true"></span>04 · Proveniência</p>
+        <header class="section-head">
+          <p class="overline">03 · Proveniência</p>
           <h2 id="proveniencia-title">Feita com fontes,<br />não com palpites.</h2>
           <p class="section-lede">
             Cada fotografia tem autor, licença e ligação à observação original. A taxonomia vem do
@@ -355,48 +207,41 @@
           </p>
         </header>
 
-        <div class="science-grid">
-          <article class="science-item reveal">
-            <span class="science-num">01</span>
+        <div class="sources-grid">
+          <article class="source-item card-link">
+            <span class="source-num">01</span>
             <h3>Fotografias</h3>
             <p>iNaturalist, apenas CC0 1.0 ou CC BY. Cada imagem tem crédito e ligação à observação que a originou.</p>
           </article>
-          <article class="science-item reveal" style="--d:80ms">
-            <span class="science-num">02</span>
+          <article class="source-item card-link">
+            <span class="source-num">02</span>
             <h3>Taxonomia</h3>
-            <p>Ordem e família confirmadas no GBIF Backbone Taxonomy para 70 das 72 espécies. As restantes ficam por confirmar.</p>
+            <p>Ordem e família confirmadas no GBIF Backbone Taxonomy para 70 das 72 espécies.</p>
           </article>
-          <article class="science-item reveal" style="--d:160ms">
-            <span class="science-num">03</span>
+          <article class="source-item card-link">
+            <span class="source-num">03</span>
             <h3>Em consolidação</h3>
-            <p>Áudio: 1 espécie com gravação CC0/BY. Estatuto IUCN: 13 de 72. Duas taxonomias em revisão. Nada é preenchido por estimativa.</p>
+            <p>Áudio: 1 espécie com gravação CC0/BY. Estatuto IUCN: 13 de 72. Nada é preenchido por estimativa.</p>
           </article>
-        </div>
-
-        <div class="metric reveal">
-          <div class="metric-number">78,3<span>%</span></div>
-          <div class="metric-copy">
-            <p class="metric-label">Top-1 do classificador</p>
-            <p>Avaliação zero-shot em 46 fotografias com licença verificada. Top-5: 95,7%. A confiança de cada imagem é assinalada quando é baixa.</p>
-          </div>
-          <a class="btn btn-ghost btn-small" href="https://github.com/as3343823-ship-it/Project-PAPI" target="_blank" rel="noreferrer noopener">Ver o projeto</a>
         </div>
       </div>
     </section>
 
-    <!-- CTA -->
-    <section class="section cta" id="abrir" aria-labelledby="cta-title">
-      <img class="cta-bird" src="assets/bird-large.png" alt="" aria-hidden="true" />
-      <div class="wrap cta-inner reveal">
-        <p class="overline"><span class="rule" aria-hidden="true"></span>05 · Levar para o campo</p>
-        <h2 id="cta-title">O campo cabe<br />no bolso.</h2>
-        <p class="cta-lede">
-          Abre a app, fotografa a próxima ave e leva a ficha contigo. O catálogo está pronto para
-          crescer — com dados que possam ser confirmados.
-        </p>
-        <div class="hero-actions cta-actions">
-          <a class="btn btn-primary" data-app href="http://localhost:8081">Abrir a app</a>
-          <a class="btn btn-ghost btn-ghost-dark" href="https://github.com/as3343823-ship-it/Project-PAPI" target="_blank" rel="noreferrer noopener">Ver o repositório</a>
+    <!-- ABRIR — 1 tela, momento tipo (CTA grande) -->
+    <section class="section cta" id="abrir" aria-labelledby="cta-title" style="--h: 1">
+      <img class="cta-image" src="assets/species/estorninho-de-benguela.jpg" alt="Estorninho de Benguela no campo" />
+      <div class="wrap cta-wrap">
+        <div class="cta-copy">
+          <p class="overline">04 · Levar para o campo</p>
+          <h2 id="cta-title">O campo cabe<br />no bolso.</h2>
+          <p class="cta-lede">
+            Abre a app, fotografa a próxima ave e leva a ficha contigo. O catálogo está pronto para
+            crescer — com dados que possam ser confirmados.
+          </p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" data-app href="#">Abrir a app</a>
+            <a class="btn btn-ghost" href="https://github.com/as3343823-ship-it/Project-PAPI" target="_blank" rel="noreferrer noopener">Ver o repositório</a>
+          </div>
         </div>
       </div>
     </section>
@@ -409,8 +254,7 @@
         <span>Olondjila</span>
       </div>
       <p class="footer-credit">
-        Fotografias de iNaturalist (CC0 1.0 / CC BY), por aparrot1, francescocecere, twhitehead,
-        william_stephens, briangratwicke e avocat. Taxonomia: GBIF Backbone Taxonomy. Notas de
+        Fotografias de iNaturalist (CC0 1.0 / CC BY). Taxonomia: GBIF Backbone Taxonomy. Notas de
         campo: Mills, 2018. Classificador: BioCLIP-2 (MIT) via open_clip.
       </p>
       <div class="footer-meta">
