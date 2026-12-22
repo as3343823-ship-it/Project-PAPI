@@ -1,11 +1,8 @@
 /* Olondjila — landing interactions
-   Sem dependências. Sem animações de revelação por scroll (regras Awwwards).
-   Funciona a partir de file:// ou de um servidor estático. */
+   Sem dependências. Funciona a partir de file:// ou de um servidor estático. */
 
 (function () {
   "use strict";
-
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- App links ---------- */
   var APP_PORT = 8081;
@@ -25,7 +22,7 @@
 
   function onScroll() {
     if (!header) return;
-    header.classList.toggle("is-scrolled", window.scrollY > 24);
+    header.classList.toggle("is-scrolled", window.scrollY > 16);
   }
 
   onScroll();
@@ -34,15 +31,25 @@
   function closeMenu() {
     if (!nav || !menuToggle) return;
     nav.classList.remove("is-open");
-    header.classList.remove("menu-open");
     menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Abrir menu");
+  }
+
+  function openMenu() {
+    if (!nav || !menuToggle) return;
+    nav.classList.add("is-open");
+    menuToggle.setAttribute("aria-expanded", "true");
+    menuToggle.setAttribute("aria-label", "Fechar menu");
   }
 
   if (menuToggle && nav) {
     menuToggle.addEventListener("click", function () {
-      var open = nav.classList.toggle("is-open");
-      header.classList.toggle("menu-open", open);
-      menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      var isOpen = nav.classList.contains("is-open");
+      if (isOpen) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
     });
 
     nav.querySelectorAll("a").forEach(function (link) {
@@ -53,8 +60,13 @@
       if (event.key === "Escape") closeMenu();
     });
 
+    document.addEventListener("click", function (event) {
+      if (!nav.classList.contains("is-open")) return;
+      if (!header.contains(event.target)) closeMenu();
+    });
+
     window.addEventListener("resize", function () {
-      if (window.innerWidth > 820) closeMenu();
+      if (window.innerWidth >= 900) closeMenu();
     });
   }
 

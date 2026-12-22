@@ -1,9 +1,13 @@
 software
 
-Guia de campo das aves de Angola — app móvel para identificar aves por fotografia. Paleta: verde-floresta (#0f2e22) para marca e natureza, papel marfim (#fbf6ec) para leitura, latão (#a97b35) para ação e foco. O verde combina com o ramo (florestas e escarpas de Angola), o papel com o guia de campo impresso, o latão com a ação de identificar. Tipografia: serifada editorial (Georgia/serif) para h1 e títulos, sans-serif nativa para corpo e controles. Tratamento de imagem: full-bleed, uma foto diferente por seção, nenhuma repetida, sem legendas sob as imagens; créditos em uma linha do rodapé.
+Guia de campo das aves de Angola — app móvel para identificar aves por fotografia. Sistema visual actual: Olondjila Atlas (page-reference/ e frontend/src/design-system/atlasTokens.ts). Paleta: cerúleo #1B6CA8 (primária), cinábrio #C24426 (ação), ocre #F6ECD1 (destaque), marfim #FAF9F5 (fundo de leitura); superfícies azul-claras #ECF4FF e texto #141C24. Tipografia: EB Garamond (títulos e números), Lato (corpo e rótulos), Red Hat Mono (sobrescritos e metadados). Formas: raios 6/10/16/24 px, cartões 40/60 (foto/metadados), ícones em quadrados suaves, sem legendas sob as imagens; créditos numa linha do rodapé.
 
-hero — As aves de Angola, ao alcance de um olhar — foto full-bleed do turaco — object — 1 tela — momento: foto (a ave enche o frame, responde ao pointer)
-como-funciona — Três gestos, uma ave identificada — três fotos de passos (fotografar, confirmar, guardar) — use — 1 tela —
-especies — Seis aves para começar — seis fotos diferentes de espécies — parts — 2 telas —
-proveniencia — Feita com fontes, não com palpites — foto de campo/observação — diagram — 1 tela —
-abrir — O campo cabe no bolso — foto de ave em campo — type — 1 tela — momento: tipo (CTA grande, verbo + objeto)
+hero — As aves de Angola, ao alcance de um olhar — foto full-bleed do Turaco-de-Angola com scrim e três cartões de estatísticas Atlas — object — 1 tela — momento: foto (a ave enche o frame) + entrada única do conteúdo
+
+como-funciona — Três gestos, uma ave identificada — três cartões com ícones em quadrados (câmara, verificação, marcador) e aviso de rigor Atlas — use — 1 tela — momento: sequência numerada 01/02/03
+
+especies — Seis aves para começar — seis cartões 40/60 com fotos diferentes das seis espécies do catálogo — parts — 2 telas — momento: cartões interativos com elevação e zoom da foto
+
+proveniencia — Feita com fontes, não com palpites — estatísticas de cobertura (70/72 GBIF, 100% crédito, 13/72 IUCN) e três fontes com ícones — diagram — 1 tela — momento: transparência quantificada
+
+abrir — O campo cabe no bolso — painel ocre Atlas com CTA em tipo grande (cinábrio) e ligação ao repositório — type — 1 tela — momento: tipo (CTA grande, verbo + objeto)
