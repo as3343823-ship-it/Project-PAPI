@@ -39,3 +39,11 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Design System — Missão D01
+
+- Fonte oficial dos tokens: `src/design-system/tokens.ts`. Exportar componentes-base por `src/design-system/index.ts`.
+- Para botões, campos, pesquisa, cartões informativos, etiquetas, estados e painéis, usar `Button`, `TextField`, `SearchField`, `InfoCard`, `StatusTag`, `StatePanel` e `ModalPanel` em `src/design-system/components.tsx`.
+- Reutilizar `AppFrame`, `MainScroll`, `Hero`, `BrandHeader`, `BottomNav`, `SectionTitle`, `ChipRow`, `BirdThumb`, `BirdTile`, `BirdRow`, `ListRow`, `EmptyState`, `SettingToggle` e `AuthField` exportados de `src/screens.tsx`. Não criar equivalentes noutra pasta.
+- Implementar interface com componentes nativos React Native/Expo. Não importar código DOM, CSS, Tailwind, GSAP, Motion ou React Bits Web.
+- Consultar `../docs/DESIGN_SYSTEM.md` para tokens, acessibilidade e uso; consultar `../docs/DESIGN_LIBRARY_ADAPTATION.md` antes de adaptar efeitos de bibliotecas Web.
