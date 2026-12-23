@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#E6EFFA',
+    backgroundColor: atlasColors.lightSurfaceContainerLow,
   },
   listCopy: { flex: 1, minWidth: 0 },
   listTitle: {
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 3,
     borderRadius: 6,
-    backgroundColor: '#E6EFFA',
+    backgroundColor: atlasColors.lightSurfaceContainerLow,
   },
   fullButton: { width: '100%', marginTop: 16 },
   version: {

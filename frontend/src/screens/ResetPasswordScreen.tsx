@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: atlasColors.lightOutlineVariant,
-    backgroundColor: '#F8E7E1',
+    backgroundColor: atlasColors.dangerSurface,
   },
   errorText: {
     flex: 1,

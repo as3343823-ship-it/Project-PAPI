@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: atlasColors.lightOutlineVariant,
-    backgroundColor: '#F7E9D2',
+    backgroundColor: atlasColors.ochreTracked,
   },
   tipHeader: {
     flexDirection: 'row',

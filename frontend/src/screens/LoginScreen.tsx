@@ -21,6 +21,7 @@ import {
   AtlasButton,
   AtlasTextField,
 } from '../components/atlas';
+import { atlasColors } from '../design-system/atlasTokens';
 
 export function LoginScreen() {
   const { status, signIn, signInWithGoogle } = useAppAuth();
@@ -198,18 +199,8 @@ export function LoginScreen() {
   );
 }
 
-const atlasColors = {
-  ceruleanSky: '#1B6CA8',
-  lightOnSurface: '#141C24',
-  lightOnSurfaceVariant: '#414750',
-  lightError: '#BA1A1A',
-  white: '#ffffff',
-  lightSurfaceContainerLowest: '#FFFFFF',
-  ochreTracked: '#F6ECD1',
-} as const;
-
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#FAF9F5' },
+  screen: { flex: 1, backgroundColor: atlasColors.galleryIvory },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28, alignItems: 'center' },
   backWrap: { padding: 6 },
@@ -230,12 +221,12 @@ const styles = StyleSheet.create({
   },
   mutedSmall: {
     fontSize: 12,
-    color: '#414750',
+    color: atlasColors.lightOnSurfaceVariant,
   },
   linkWrap: { paddingVertical: 2, paddingHorizontal: 2 },
   linkText: {
     fontSize: 12,
-    color: '#1B6CA8',
+    color: atlasColors.ceruleanSky,
     fontWeight: '700',
     textDecorationLine: 'underline',
   },
@@ -246,33 +237,33 @@ const styles = StyleSheet.create({
     gap: 8,
     marginVertical: 10,
   },
-  dividerLine: { flex: 1, height: 1, backgroundColor: '#C0C7D1' },
+  dividerLine: { flex: 1, height: 1, backgroundColor: atlasColors.lightOutlineVariant },
   dividerText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#414750',
+    color: atlasColors.lightOnSurfaceVariant,
     textTransform: 'uppercase',
     letterSpacing: 1,
   },
   socialRow: { gap: 10 },
   socialButton: { flex: 1 },
-  errorText: { marginTop: 6, fontSize: 12, color: '#BA1A1A' },
+  errorText: { marginTop: 6, fontSize: 12, color: atlasColors.lightError },
   authFoot: {
     marginTop: 10,
     fontSize: 12,
-    color: '#414750',
+    color: atlasColors.lightOnSurfaceVariant,
     textAlign: 'center',
   },
   linkBold: {
     fontSize: 12,
-    color: '#1B6CA8',
+    color: atlasColors.ceruleanSky,
     fontWeight: '700',
     textDecorationLine: 'underline',
   },
   footer: { marginTop: 20, paddingBottom: 12 },
   footerText: {
     fontSize: 12,
-    color: '#414750',
+    color: atlasColors.lightOnSurfaceVariant,
     textAlign: 'center',
   },
 });

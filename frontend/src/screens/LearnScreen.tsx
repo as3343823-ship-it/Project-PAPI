@@ -58,7 +58,7 @@ const LESSONS: {
     title: 'Conservação em Angola',
     caption: 'Estatutos, endemismo e ameaças',
     icon: 'shield-checkmark-outline',
-    iconColor: '#C24426',
+    iconColor: atlasColors.lightError,
     href: '/explorar',
   },
   {
@@ -103,7 +103,7 @@ export function LearnScreen() {
     const isCorrect = index === QUIZ_QUESTION.answer;
     setQuizFeedback({
       text: isCorrect ? QUIZ_QUESTION.fact : QUIZ_QUESTION.wrongFact,
-      color: isCorrect ? atlasColors.ceruleanSky : '#C24426',
+      color: isCorrect ? atlasColors.ceruleanSky : atlasColors.lightError,
     });
     if (isCorrect) {
       void saveQuiz(100);
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   trackEyebrow: {
     fontFamily: 'monospace',
     fontSize: 11,
-    color: '#C24426',
+    color: atlasColors.lightError,
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.6,
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
   trackTag: {
     fontFamily: 'monospace',
     fontSize: 11,
-    color: '#C24426',
+    color: atlasColors.lightError,
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.6,
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 6,
     borderRadius: 999,
-    backgroundColor: '#D8DED0',
+    backgroundColor: atlasColors.lightSurfaceContainer,
     overflow: 'hidden',
   },
   trackProgressFill: { height: 6, backgroundColor: atlasColors.ceruleanSky, borderRadius: 999 },
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     width: 96,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#D8DED0',
+    backgroundColor: atlasColors.lightSurfaceContainer,
   },
   lessonsSection: { marginHorizontal: 20 },
   lessonsHead: {

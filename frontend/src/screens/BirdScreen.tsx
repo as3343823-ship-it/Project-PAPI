@@ -6,7 +6,7 @@
  * cerulean-sky / vermilion-action).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Audio } from 'expo-av';
@@ -204,18 +204,24 @@ export function BirdScreen({ birdId }: { birdId?: string }) {
         subtitle={resolvedBird.scientific}
       />
 
-      <View style={styles.heroImageWrap}>
-        <AtlasSpeciesCard
-          imageSource={(resolvedBird as any).image ?? require('../../assets/turaco.jpg')}
-          imageCredit={resolvedBird.imageCredit}
-          badge={resolvedBird.endemic ? 'Endémica' : undefined}
-          name={resolvedBird.name}
-          scientific={resolvedBird.scientific}
-          description={resolvedBird.habitatNotes ?? ''}
-          status={favorites.includes(resolvedBird.id) ? 'Guardada' : undefined}
-          onPress={() => {}}
-          style={styles.heroCard}
+      <View style={styles.heroFull}>
+        <Image
+          source={(resolvedBird as any).image ?? require('../../assets/turaco.jpg')}
+          style={styles.heroFullImage}
+          resizeMode="cover"
         />
+        <View style={styles.heroFullScrim} />
+        <View style={styles.heroFullSunHalo} />
+        <View style={styles.heroFullSun} />
+        <View style={styles.heroFullCopy}>
+          {resolvedBird.endemic ? (
+            <View style={styles.heroFullBadge}>
+              <Text style={styles.heroFullBadgeText}>Endémica de Angola</Text>
+            </View>
+          ) : null}
+          <Text style={styles.heroFullName}>{resolvedBird.name}</Text>
+          <Text style={styles.heroFullScientific}>{resolvedBird.scientific}</Text>
+        </View>
       </View>
 
       <View style={styles.body}>
@@ -369,6 +375,73 @@ function StatusChip({ label, variant }: { label: string; variant: 'info' }) {
 }
 
 const styles = StyleSheet.create({
+  heroFull: {
+    height: 300,
+    overflow: 'hidden',
+    backgroundColor: '#0b1610',
+  },
+  heroFullImage: { width: '100%', height: '100%' },
+  heroFullScrim: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(11,22,16,0.46)',
+  },
+  heroFullSunHalo: {
+    position: 'absolute',
+    top: 20,
+    right: 24,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(240,206,142,0.16)',
+  },
+  heroFullSun: {
+    position: 'absolute',
+    top: 29,
+    right: 33,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#f3dfae',
+  },
+  heroFullCopy: {
+    position: 'absolute',
+    left: 20,
+    right: 20,
+    bottom: 18,
+  },
+  heroFullBadge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: 'rgba(11,22,16,0.72)',
+    marginBottom: 8,
+  },
+  heroFullBadgeText: {
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
+    color: '#f0ce8e',
+  },
+  heroFullName: {
+    fontFamily: 'serif',
+    fontSize: 34,
+    lineHeight: 37,
+    fontWeight: '700',
+    color: '#fbf6ec',
+  },
+  heroFullScientific: {
+    marginTop: 4,
+    fontFamily: 'monospace',
+    fontSize: 12,
+    fontStyle: 'italic',
+    color: 'rgba(251,246,236,0.82)',
+  },
   screen: { flex: 1, backgroundColor: atlasColors.galleryIvory },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   loadingText: { marginTop: 8, fontSize: 12, color: atlasColors.lightOnSurfaceVariant },
@@ -501,7 +574,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   statusChipInfo: {
-    backgroundColor: '#E6EFFA',
+    backgroundColor: atlasColors.lightSurfaceContainerLow,
     borderColor: atlasColors.ceruleanSky,
   },
   statusChipText: {

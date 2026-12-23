@@ -6,7 +6,7 @@
  * 40% imagem / 60% metadados, estatísticas, chips de bioma).
  */
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -74,23 +74,48 @@ export function HomeScreen() {
         </Text>
       </View>
 
-      {/* Ave do Dia */}
+      {/* Ave do Dia — herói full-bleed: a fotografia é o cenário */}
       <View style={styles.section}>
         <View style={styles.sectionHead}>
           <Text style={styles.sectionTitle}>Ave do Dia</Text>
           <Text style={styles.sectionDate}>14 Dez · Huambo</Text>
         </View>
         {featured ? (
-          <AtlasSpeciesCard
-            imageSource={featured.image as any}
-            imageCredit={featured.imageCredit}
-            badge="Destaque"
-            name={featured.name}
-            scientific={featured.scientific}
-            description={featured.habitatNotes ?? ''}
-            status={featured.endemic ? 'Endémica' : undefined}
-            onPress={() => router.push(`/ficha-ave/${featured.id}`)}
-          />
+          featured.image ? (
+            <Pressable
+              onPress={() => router.push(`/ficha-ave/${featured.id}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`Abrir ficha de ${featured.name}`}
+              style={styles.hero}
+            >
+              <Image source={featured.image as any} style={styles.heroImage} resizeMode="cover" />
+              <View style={styles.heroScrim} />
+              <View style={styles.heroSunHalo} />
+              <View style={styles.heroSun} />
+              <View style={styles.heroCopy}>
+                <Text style={styles.heroBadge}>{featured.endemic ? 'Destaque · Endémica' : 'Destaque'}</Text>
+                <Text style={styles.heroName} numberOfLines={2}>{featured.name}</Text>
+                <Text style={styles.heroScientific} numberOfLines={1}>{featured.scientific}</Text>
+                {featured.habitat ? (
+                  <Text style={styles.heroHabitat} numberOfLines={2}>{featured.habitat}</Text>
+                ) : null}
+              </View>
+              {featured.imageCredit ? (
+                <Text style={styles.heroCredit} numberOfLines={1}>{featured.imageCredit}</Text>
+              ) : null}
+            </Pressable>
+          ) : (
+            <AtlasSpeciesCard
+              imageSource={'' as any}
+              imageCredit={featured.imageCredit}
+              badge="Destaque"
+              name={featured.name}
+              scientific={featured.scientific}
+              description={featured.habitatNotes ?? ''}
+              status={featured.endemic ? 'Endémica' : undefined}
+              onPress={() => router.push(`/ficha-ave/${featured.id}`)}
+            />
+          )
         ) : null}
       </View>
 
@@ -192,7 +217,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     borderRadius: 13,
     borderWidth: 1,
-    borderColor: 'rgba(27,108,168,0.14)',
+    borderColor: atlasColors.lightOutlineVariant,
     backgroundColor: atlasColors.lightSurfaceContainerLowest,
     minHeight: 46,
     marginHorizontal: 20,
@@ -264,18 +289,96 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 12,
     borderRadius: 10,
-    backgroundColor: '#F7E9D2',
+    backgroundColor: atlasColors.ochreTracked,
     borderWidth: 1,
-    borderColor: 'rgba(143,47,35,0.1)',
+    borderColor: atlasColors.lightOutlineVariant,
     marginHorizontal: 20,
     marginTop: 12,
   },
   offlineText: {
     fontSize: 12,
-    color: '#414750',
+    color: atlasColors.lightOnSurfaceVariant,
     flex: 1,
   },
   offlineButton: { paddingHorizontal: 10, paddingVertical: 6 },
   skeleton: { gap: 8 },
-  skeletonLine: { height: 10, backgroundColor: '#EDECE9', borderRadius: 4, width: '60%' },
+  skeletonLine: { height: 10, backgroundColor: atlasColors.lightSurfaceContainerLow, borderRadius: 4, width: '60%' },
+  hero: {
+    height: 300,
+    borderRadius: 18,
+    overflow: 'hidden',
+    backgroundColor: atlasColors.lightSurfaceContainerLowest,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: atlasColors.lightOutlineVariant,
+  },
+  heroImage: { width: '100%', height: '100%' },
+  heroScrim: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(11,22,16,0.46)',
+  },
+  heroSunHalo: {
+    position: 'absolute',
+    top: 22,
+    right: 24,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(240,206,142,0.16)',
+  },
+  heroSun: {
+    position: 'absolute',
+    top: 31,
+    right: 33,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#f3dfae',
+  },
+  heroCopy: {
+    position: 'absolute',
+    left: 18,
+    right: 18,
+    bottom: 18,
+  },
+  heroBadge: {
+    alignSelf: 'flex-start',
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    color: '#f0ce8e',
+    marginBottom: 6,
+  },
+  heroName: {
+    fontFamily: 'serif',
+    fontSize: 32,
+    lineHeight: 35,
+    fontWeight: '700',
+    color: '#fbf6ec',
+  },
+  heroScientific: {
+    marginTop: 4,
+    fontFamily: 'monospace',
+    fontSize: 12,
+    fontStyle: 'italic',
+    color: 'rgba(251,246,236,0.82)',
+  },
+  heroHabitat: {
+    marginTop: 6,
+    fontSize: 12,
+    lineHeight: 16,
+    color: 'rgba(251,246,236,0.74)',
+  },
+  heroCredit: {
+    position: 'absolute',
+    top: 10,
+    left: 12,
+    maxWidth: '65%',
+    fontSize: 8,
+    color: 'rgba(251,246,236,0.72)',
+  },
 });

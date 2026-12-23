@@ -232,13 +232,13 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#E6EFFA',
+    backgroundColor: atlasColors.lightSurfaceContainerLow,
   },
   progressTrack: {
     width: '100%',
     height: 6,
     borderRadius: 999,
-    backgroundColor: '#D8DED0',
+    backgroundColor: atlasColors.lightSurfaceContainer,
     marginHorizontal: 20,
     marginBottom: 16,
     overflow: 'hidden',
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     borderRadius: 34,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#E6EFFA',
+    backgroundColor: atlasColors.lightSurfaceContainerLow,
     marginBottom: 12,
   },
   completeTitle: {
@@ -308,11 +308,11 @@ const styles = StyleSheet.create({
   },
   optionSelected: {
     borderColor: atlasColors.ceruleanSky,
-    backgroundColor: '#E6EFFA',
+    backgroundColor: atlasColors.lightSurfaceContainerLow,
   },
   optionWrong: {
     borderColor: atlasColors.lightError,
-    backgroundColor: '#F8E7E1',
+    backgroundColor: atlasColors.dangerSurface,
   },
   optionLetterWrap: {
     width: 24,
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EDECE9',
+    backgroundColor: atlasColors.lightSurfaceContainerLow,
     marginRight: 8,
   },
   optionLetter: {
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     padding: 12,
     borderRadius: 10,
-    backgroundColor: '#E6EFFA',
+    backgroundColor: atlasColors.lightSurfaceContainerLow,
   },
   feedbackTitle: {
     fontSize: 14,

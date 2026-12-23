@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: atlasColors.lightOutlineVariant,
-    backgroundColor: '#E6EFFA',
+    backgroundColor: atlasColors.lightSurfaceContainerLow,
   },
   infoCopy: { flex: 1, minWidth: 0 },
   infoTitle: {
