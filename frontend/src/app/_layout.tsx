@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider } from '../screens';
 import { AppAuthProvider, useAppAuth } from '../providers/AppAuthProvider';
+import { ThemeProvider } from '../hooks/useTheme';
 import { useReducedMotion } from '../components/motion';
 import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
@@ -56,15 +57,17 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AppAuthProvider>
         <AuthGuard />
-        <AppProvider>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              animation: reducedMotion ? 'none' : 'slide_from_right',
-              gestureEnabled: !reducedMotion,
-            }}
-          />
-        </AppProvider>
+        <ThemeProvider>
+          <AppProvider>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: reducedMotion ? 'none' : 'slide_from_right',
+                gestureEnabled: !reducedMotion,
+              }}
+            />
+          </AppProvider>
+        </ThemeProvider>
       </AppAuthProvider>
     </SafeAreaProvider>
   );

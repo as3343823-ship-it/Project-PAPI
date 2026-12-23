@@ -260,9 +260,41 @@ export const darkColors = {
   focus: '#f0ce8e',
   glass: 'rgba(255, 255, 255, 0.06)',
   forestMist: 'rgba(109, 138, 77, 0.04)',
+  // Cores de marca adaptadas para fundo escuro (visíveis sobre #0b1610).
+  forest: '#4a9e68',
+  forestRaised: '#5fb378',
+  forestDeep: '#081c15',
+  moss: '#8fb974',
+  sage: '#dfe8d1',
+  sageDeep: '#c9d8b7',
+  gold: '#c9a24a',
+  amber: '#e8c58b',
+  amberLight: '#f0ce8e',
+  terra: '#c97b55',
+  danger: '#c96b5a',
+  dangerSurface: '#2c1a18',
+  teal: '#6fb0bc',
+  infoText: '#8fc9d4',
+  infoSurface: '#1c3a3c',
+  white: '#ffffff',
+  brass: '#d4a55a',
+  brassLight: '#e8c58b',
 } as const;
 
 export type ColorScheme = 'light' | 'dark';
+
+/**
+ * Devolve o conjunto de cores semânticas para o esquema de tema activo.
+ * Em modo escuro, `darkColors` sobrepõe as cores de base; chaves ausentes
+ * fazem fallback para a paleta clara. É a fonte única de cores para os
+ * componentes-base, evitando literais de cor espalhados pelos ecrãs.
+ */
+export function themeColors(scheme: ColorScheme) {
+  if (scheme === 'dark') {
+    return { ...colors, ...darkColors };
+  }
+  return colors;
+}
 
 /**
  * Escala de texto maior persistida. O corpo nunca fica abaixo de 14 px nem
@@ -277,10 +309,20 @@ export const textScales = {
 
 export type TextScaleKey = keyof typeof textScales;
 
-export const interactionColors = {
-  success: { foreground: '#29452e', background: colors.sage },
-  warning: { foreground: colors.forestDeep, background: colors.amberLight },
-  danger: { foreground: colors.danger, background: colors.dangerSurface },
-  info: { foreground: colors.infoText, background: colors.infoSurface },
-  neutral: { foreground: colors.textSecondary, background: colors.surfaceSubtle },
-} as const;
+/**
+ * Cores de interação (sucesso, aviso, perigo, informação, neutro) adaptadas
+ * ao esquema de tema activo. Recebe as cores do tema para evitar literais
+ * fixos que ficariam ilegíveis em modo escuro.
+ */
+export function interactionColorsBase(c: ReturnType<typeof themeColors>) {
+  return {
+    success: { foreground: '#29452e', background: c.sage },
+    warning: { foreground: c.forestDeep, background: c.amberLight },
+    danger: { foreground: c.danger, background: c.dangerSurface },
+    info: { foreground: c.infoText, background: c.infoSurface },
+    neutral: { foreground: c.textSecondary, background: c.surfaceSubtle },
+  };
+}
+
+/** Compatibilidade: cores de interação no tema claro (valor por omissão). */
+export const interactionColors = interactionColorsBase(colors);

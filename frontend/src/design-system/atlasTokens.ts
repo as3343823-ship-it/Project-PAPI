@@ -10,32 +10,28 @@
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
 export const atlasColors = {
-  // Primária
-  ceruleanSky: '#1B6CA8',
+  // Observatório (escuro): azul-noite profundo, superfícies escuras,
+  // acentos em ocre/latão e tinta quente. Espelha `darkColors` em tokens.ts.
+  ceruleanSky: '#e8c58b',
   white: '#ffffff',
-  lightPrimary: '#005387',
-  // Ação
-  vermilionAction: '#C24426',
-  lightSecondary: '#AC3417',
-  lightSecondaryContainer: '#FD6F4D',
-  // Destaque suave
-  ochreTracked: '#F6ECD1',
-  // Fundo e superfícies
-  galleryIvory: '#FAF9F5',
-  lightBackground: '#F7F9FF',
-  lightSurface: '#F7F9FF',
-  lightSurfaceContainerLowest: '#FFFFFF',
-  lightSurfaceContainerLow: '#ECF4FF',
-  lightSurfaceContainer: '#E6EFFA',
-  // Texto
-  lightOnSurface: '#141C24',
-  lightOnSurfaceVariant: '#414750',
-  // Bordas
-  lightOutline: '#717881',
-  lightOutlineVariant: '#C0C7D1',
-  // Estados
-  lightError: '#BA1A1A',
-  lightOnError: '#FFFFFF',
+  lightPrimary: '#dfe8d1',
+  vermilionAction: '#d4a55a',
+  lightSecondary: '#e8c58b',
+  lightSecondaryContainer: '#b9893e',
+  ochreTracked: '#1c2e24',
+  galleryIvory: '#0b1610',
+  lightBackground: '#0b1610',
+  lightSurface: '#0b1610',
+  lightSurfaceContainerLowest: '#12241c',
+  lightSurfaceContainerLow: '#173026',
+  lightSurfaceContainer: '#172a22',
+  lightOnSurface: '#eef4ee',
+  lightOnSurfaceVariant: '#b9c6ad',
+  lightOutline: 'rgba(255,255,255,0.18)',
+  lightOutlineVariant: 'rgba(255,255,255,0.10)',
+  lightError: '#f0a090',
+  lightOnError: '#ffffff',
+  dangerSurface: 'rgba(240,160,144,0.12)',
 } as const;
 
 export const atlasSpacing = {

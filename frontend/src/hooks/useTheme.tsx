@@ -1,5 +1,4 @@
 import { createContext, useContext, useCallback, useEffect, useState } from 'react';
-import { Appearance } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { savePreferences, fetchPreferences } from '../services/userData';
 import { useAppAuth } from '../providers/AppAuthProvider';
@@ -21,14 +20,16 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
  */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const { status } = useAppAuth();
-  const systemScheme = Appearance.getColorScheme() ?? 'light';
+  // Direção B — Observatório: tema escuro profundo como identidade por
+  // omissão. Só uma escolha guardada explicitamente pelo utilizador sobrepõe.
+  const systemScheme: ColorScheme = 'dark';
   const [scheme, setSchemeState] = useState<ColorScheme>(systemScheme);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     (async () => {
-      let next: ColorScheme = systemScheme;
+      let next: ColorScheme = 'dark';
       try {
         const stored = await AsyncStorage.getItem(THEME_STORAGE_KEY);
         if (stored === 'light' || stored === 'dark') {
@@ -38,7 +39,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           if (prefs.theme_dark === true) next = 'dark';
         }
       } catch {
-        // Sem persistência: mantém a escolha do sistema.
+        // Sem persistência: mantém o tema escuro da identidade.
       }
       if (mounted) {
         setSchemeState(next);
