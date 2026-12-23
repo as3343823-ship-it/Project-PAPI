@@ -24,11 +24,14 @@ import {
   StatePanel,
   StatusTag,
   TextField,
-  colors,
+  dimensions,
   radii,
   spacing,
   typography,
+  useThemePalette,
+  useThemedStyles,
 } from '../design-system';
+import { useTextScale } from '../hooks/useTextScale';
 
 type FormState = {
   name: string;
@@ -176,11 +179,16 @@ function Toggle({
   value: boolean;
   onChange: (value: boolean) => void;
 }) {
+  const c = useThemePalette();
+  const { styles } = useThemedStyles(createStyles);
+  const { scaled } = useTextScale();
   return (
     <View style={styles.toggleRow}>
       <View style={styles.toggleText}>
-        <Text style={styles.toggleLabel}>{label}</Text>
-        {helper ? <Text style={styles.helper}>{helper}</Text> : null}
+        <Text style={[styles.toggleLabel, { color: c.ink }, scaled(14, 20)]}>{label}</Text>
+        {helper ? (
+          <Text style={[styles.helper, { color: c.textSecondary }, scaled(12, 17)]}>{helper}</Text>
+        ) : null}
       </View>
       <Button
         label={value ? 'Sim' : 'Não'}
@@ -193,9 +201,15 @@ function Toggle({
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const c = useThemePalette();
+  const { styles } = useThemedStyles(createStyles);
+  const { scaled } = useTextScale();
   return (
     <View style={styles.section}>
-      <Text accessibilityRole="header" style={styles.sectionTitle}>
+      <Text
+        accessibilityRole="header"
+        style={[styles.sectionTitle, { color: c.ink }, scaled(23, 29)]}
+      >
         {title}
       </Text>
       {children}
@@ -205,6 +219,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export function AdminBirdForm({ birdId }: { birdId?: string }) {
   const { state, error: accessError, retry } = useAdminAccess();
+  const c = useThemePalette();
+  const { styles } = useThemedStyles(createStyles);
+  const { scaled } = useTextScale();
   const editing = Boolean(birdId);
   const [form, setForm] = useState<FormState>(EMPTY);
   const [bird, setBird] = useState<AdminBird | null>(null);
@@ -549,7 +566,7 @@ export function AdminBirdForm({ birdId }: { birdId?: string }) {
                   onPress={() => setMediaVisible(true)}
                 />
                 {media.length === 0 ? (
-                  <Text style={styles.helper}>
+                  <Text style={[styles.helper, { color: c.textSecondary }, scaled(12, 17)]}>
                     Ainda não existem recursos com licença registada para esta espécie.
                   </Text>
                 ) : (
@@ -558,17 +575,22 @@ export function AdminBirdForm({ birdId }: { birdId?: string }) {
                       {item.kind === 'image' ? (
                         <Image
                           source={{ uri: item.url }}
-                          style={styles.mediaThumb}
+                          style={[styles.mediaThumb, { backgroundColor: c.surfaceSubtle }]}
                           accessibilityLabel={item.title ?? 'Imagem da espécie'}
                         />
                       ) : (
-                        <View style={styles.audioIcon}>
-                          <Ionicons name="musical-notes-outline" size={22} color={colors.forest} />
+                        <View style={[styles.audioIcon, { backgroundColor: c.surfaceSubtle }]}>
+                          <Ionicons name="musical-notes-outline" size={22} color={c.accentText} />
                         </View>
                       )}
                       <View style={styles.mediaBody}>
-                        <Text style={styles.mediaTitle}>{item.title || item.url}</Text>
-                        <Text style={styles.mediaMeta} numberOfLines={2}>
+                        <Text style={[styles.mediaTitle, { color: c.ink }, scaled(14, 20)]}>
+                          {item.title || item.url}
+                        </Text>
+                        <Text
+                          style={[styles.mediaMeta, { color: c.textSecondary }, scaled(12, 17)]}
+                          numberOfLines={2}
+                        >
                           {item.credit} · {item.license}
                         </Text>
                         <View style={styles.tagRow}>
@@ -604,12 +626,14 @@ export function AdminBirdForm({ birdId }: { birdId?: string }) {
                 )}
               </Section>
             ) : (
-              <Text style={styles.helper}>
+              <Text style={[styles.helper, { color: c.textSecondary }, scaled(12, 17)]}>
                 Guarda a espécie primeiro para adicionar fotografias e áudio.
               </Text>
             )}
 
-            {formError ? <Text style={styles.error}>{formError}</Text> : null}
+            {formError ? (
+              <Text style={[styles.error, { color: c.danger }, scaled(12, 17)]}>{formError}</Text>
+            ) : null}
 
             <Button
               label={saving ? 'A guardar…' : editing ? 'Guardar alterações' : 'Criar espécie'}
@@ -641,65 +665,61 @@ export function AdminBirdForm({ birdId }: { birdId?: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  form: { gap: spacing.lg, paddingHorizontal: 20, paddingBottom: spacing.xl },
-  padded: { paddingHorizontal: 20 },
-  section: { gap: spacing.md },
-  sectionTitle: {
-    color: colors.ink,
-    fontFamily: typography.family.display,
-    fontSize: typography.size.heading,
-    lineHeight: typography.lineHeight.heading,
-    fontWeight: typography.weight.bold,
-    letterSpacing: typography.tracking.snug,
-  },
-  toggleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  toggleText: { flex: 1, gap: 2 },
-  toggleLabel: {
-    color: colors.ink,
-    fontSize: typography.size.bodySmall,
-    lineHeight: typography.lineHeight.bodySmall,
-    fontWeight: typography.weight.bold,
-  },
-  helper: {
-    color: colors.textSecondary,
-    fontSize: typography.size.caption,
-    lineHeight: typography.lineHeight.caption,
-  },
-  error: {
-    color: colors.danger,
-    fontSize: typography.size.caption,
-    lineHeight: typography.lineHeight.caption,
-    fontWeight: typography.weight.bold,
-  },
-  mediaCard: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
-  mediaThumb: { width: 84, height: 84, borderRadius: radii.md, backgroundColor: colors.sage },
-  audioIcon: {
-    width: 84,
-    height: 84,
-    borderRadius: radii.md,
-    backgroundColor: colors.sage,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  mediaBody: { flex: 1, gap: 4 },
-  mediaTitle: {
-    color: colors.ink,
-    fontSize: typography.size.bodySmall,
-    lineHeight: typography.lineHeight.bodySmall,
-    fontWeight: typography.weight.bold,
-  },
-  mediaMeta: {
-    color: colors.textSecondary,
-    fontSize: typography.size.caption,
-    lineHeight: typography.lineHeight.caption,
-  },
-  tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
-  mediaActions: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.xs },
-  flex1: { flex: 1 },
-});
+const createStyles = () =>
+  StyleSheet.create({
+    form: {
+      gap: spacing.lg,
+      paddingHorizontal: dimensions.screenGutter,
+      paddingBottom: spacing.xl,
+    },
+    padded: { paddingHorizontal: dimensions.screenGutter },
+    section: { gap: spacing.md },
+    sectionTitle: {
+      fontFamily: typography.family.display,
+      fontWeight: typography.weight.bold,
+      letterSpacing: typography.tracking.snug,
+    },
+    toggleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      paddingVertical: spacing.xs,
+    },
+    toggleText: { flex: 1, gap: 2 },
+    toggleLabel: {
+      fontSize: typography.size.bodySmall,
+      lineHeight: typography.lineHeight.bodySmall,
+      fontWeight: typography.weight.bold,
+    },
+    helper: {
+      fontSize: typography.size.caption,
+      lineHeight: typography.lineHeight.caption,
+    },
+    error: {
+      fontSize: typography.size.caption,
+      lineHeight: typography.lineHeight.caption,
+      fontWeight: typography.weight.bold,
+    },
+    mediaCard: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
+    mediaThumb: { width: 84, height: 84, borderRadius: radii.md },
+    audioIcon: {
+      width: 84,
+      height: 84,
+      borderRadius: radii.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    mediaBody: { flex: 1, gap: 4 },
+    mediaTitle: {
+      fontSize: typography.size.bodySmall,
+      lineHeight: typography.lineHeight.bodySmall,
+      fontWeight: typography.weight.bold,
+    },
+    mediaMeta: {
+      fontSize: typography.size.caption,
+      lineHeight: typography.lineHeight.caption,
+    },
+    tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
+    mediaActions: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.xs },
+    flex1: { flex: 1 },
+  });

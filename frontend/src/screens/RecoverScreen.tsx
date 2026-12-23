@@ -1,30 +1,35 @@
 /**
- * Tela Recuperar — reconstruída com base no design de referência Olondjila Atlas.
+ * Ecrã de recuperação de palavra-passe.
  *
- * Preserva a lógica de recuperação de palavra-passe (Supabase Auth) e aplica o
- * visual de referência.
+ * Preserva a lógica de recuperação (Supabase Auth) e usa os tokens semânticos
+ * do tema activo.
  */
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useAppAuth } from '../screens';
+import { useAppAuth } from '../providers/AppAuthProvider';
 import { isValidEmail } from '../services/authFlow.mjs';
 import { AuthServiceError } from '../services/auth';
-
+import { radii, spacing, typography, type ThemePalette } from '../design-system/tokens';
+import { useThemePalette, useThemedStyles } from '../design-system/useThemedStyles';
+import { useTextScale } from '../hooks/useTextScale';
 import {
   AtlasScreen,
   AtlasHeader,
   AtlasAuthCard,
   AtlasButton,
   AtlasTextField,
+  AtlasIconButton,
+  AtlasInfoBanner,
 } from '../components/atlas';
-
-import { atlasColors } from '../design-system/atlasTokens';
 
 export function RecoverScreen() {
   const { status, resetPassword } = useAppAuth();
+  const c = useThemePalette();
+  const { styles } = useThemedStyles(createStyles);
+  const { scaled } = useTextScale();
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -47,109 +52,129 @@ export function RecoverScreen() {
       setSent(true);
     } catch (error) {
       setError(
-        error instanceof AuthServiceError ? error.message : 'Não foi possível enviar a ligação. Tenta novamente.',
+        error instanceof AuthServiceError
+          ? error.message
+          : 'Não foi possível enviar a ligação. Tenta novamente.',
       );
     } finally {
       setSubmitting(false);
     }
   };
 
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/login');
+  };
+
   return (
-    <AtlasScreen style={styles.screen}>
+    <AtlasScreen>
       <AtlasHeader
         overline="Recuperação"
         title="Redefinir palavra-passe"
         left={
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Voltar" style={styles.backWrap}>
-            <Ionicons name="arrow-back" size={20} color={atlasColors.ceruleanSky} />
-          </TouchableOpacity>
+          <AtlasIconButton
+            icon="arrow-back"
+            accessibilityLabel="Voltar"
+            onPress={goBack}
+            tone="ghost"
+          />
         }
         subtitle="Indica o e-mail associado à conta e enviamos uma ligação segura de recuperação."
       />
 
-      <AtlasAuthCard style={styles.card}>
-        <View style={styles.form}>
-          <View style={styles.infoCard}>
-            <Ionicons name="information-circle-outline" size={18} color={atlasColors.ceruleanSky} />
-            <View style={styles.infoCopy}>
-              <Text style={styles.infoTitle}>A ligação pode expirar</Text>
-              <Text style={styles.infoBody}>Verifica também a pasta de spam antes de pedires uma nova ligação.</Text>
-            </View>
+      <View style={styles.body}>
+        <AtlasAuthCard>
+          <View style={styles.form}>
+            <AtlasInfoBanner style={styles.infoBanner}>
+              <View style={styles.infoRow}>
+                <Ionicons
+                  name="information-circle-outline"
+                  size={20}
+                  color={c.accentText}
+                />
+                <View style={styles.infoCopy}>
+                  <Text style={[styles.infoTitle, scaled(15, 21)]}>A ligação pode expirar</Text>
+                  <Text style={[styles.infoBody, scaled(13, 19)]}>
+                    Verifica também a pasta de spam antes de pedires uma nova ligação.
+                  </Text>
+                </View>
+              </View>
+            </AtlasInfoBanner>
+
+            <AtlasTextField
+              label="E-mail"
+              placeholder="nome@exemplo.com"
+              keyboardType="email-address"
+              autoFocus
+              value={email}
+              onChangeText={setEmail}
+              error={error}
+              leading={<Ionicons name="mail-outline" size={18} color={c.textSecondary} />}
+            />
+
+            {sent ? (
+              <AtlasInfoBanner tone="warm" style={styles.infoBanner}>
+                <Text style={[styles.sentText, scaled(13, 19)]}>
+                  Se existir uma conta para {email}, receberás uma ligação de recuperação.
+                </Text>
+              </AtlasInfoBanner>
+            ) : null}
+
+            <AtlasButton
+              label={submitting ? 'A enviar…' : 'Enviar ligação'}
+              onPress={submit}
+              disabled={submitting}
+              variant="primary"
+              leading={<Ionicons name="send-outline" size={18} color={c.onPrimary} />}
+              style={styles.fullButton}
+            />
+            <AtlasButton
+              label="Voltar ao login"
+              onPress={() => router.push('/login')}
+              variant="ghost"
+              style={styles.fullButton}
+            />
           </View>
-          <AtlasTextField
-            label="E-mail"
-            placeholder="nome@exemplo.com"
-            keyboardType="email-address"
-            autoFocus
-            value={email}
-            onChangeText={setEmail}
-            error={error}
-            leading={<Ionicons name="mail-outline" size={18} color={atlasColors.lightOnSurfaceVariant} />}
-          />
-          {sent ? (
-            <Text style={styles.sentText}>Se existir uma conta para {email}, receberás uma ligação de recuperação.</Text>
-          ) : null}
-          <AtlasButton
-            label={submitting ? 'A enviar…' : 'Enviar ligação'}
-            onPress={submit}
-            disabled={submitting}
-            variant="primary"
-            leading={<Ionicons name="send-outline" size={18} color={atlasColors.white} />}
-            style={styles.fullButton}
-          />
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Voltar ao login"
-            onPress={() => router.push('/login')}
-            style={styles.linkWrap}
-          >
-            <Text style={styles.linkBold}>Voltar ao login</Text>
-          </TouchableOpacity>
-        </View>
-      </AtlasAuthCard>
+        </AtlasAuthCard>
+      </View>
     </AtlasScreen>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: atlasColors.galleryIvory },
-  card: { width: '100%', maxWidth: 340, alignSelf: 'center' },
-  form: { gap: 10 },
-  backWrap: { padding: 6 },
-  infoCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-    padding: 12,
-    borderRadius: 10,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: atlasColors.lightOutlineVariant,
-    backgroundColor: atlasColors.lightSurfaceContainerLow,
-  },
-  infoCopy: { flex: 1, minWidth: 0 },
-  infoTitle: {
-    fontFamily: 'serif',
-    fontSize: 14,
-    fontWeight: '600',
-    color: atlasColors.ceruleanSky,
-  },
-  infoBody: {
-    fontSize: 12,
-    color: atlasColors.lightOnSurfaceVariant,
-    marginTop: 2,
-    lineHeight: 16,
-  },
-  sentText: {
-    marginTop: 6,
-    fontSize: 12,
-    color: atlasColors.lightOnSurfaceVariant,
-  },
-  fullButton: { width: '100%', marginTop: 8 },
-  linkWrap: { paddingVertical: 2, paddingHorizontal: 2, marginTop: 8 },
-  linkBold: {
-    fontSize: 12,
-    color: atlasColors.ceruleanSky,
-    fontWeight: '700',
-    textDecorationLine: 'underline',
-  },
-});
+const createStyles = (c: ThemePalette) =>
+  StyleSheet.create({
+    body: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.base,
+      paddingBottom: spacing.xxl,
+      alignItems: 'center',
+    },
+    form: { gap: spacing.md },
+    infoBanner: {
+      marginHorizontal: 0,
+      marginBottom: 0,
+      padding: spacing.md,
+      borderRadius: radii.md,
+    },
+    infoRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.sm,
+    },
+    infoCopy: { flex: 1, minWidth: 0 },
+    infoTitle: {
+      color: c.ink,
+      fontFamily: typography.family.display,
+      fontWeight: typography.weight.bold,
+    },
+    infoBody: {
+      color: c.textSecondary,
+      fontFamily: typography.family.ui,
+      marginTop: 2,
+    },
+    sentText: {
+      color: c.ink,
+      fontFamily: typography.family.ui,
+    },
+    fullButton: { width: '100%' },
+  });

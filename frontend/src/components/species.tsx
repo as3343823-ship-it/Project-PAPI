@@ -10,7 +10,8 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { Bird } from '../services/birdCatalog';
-import { colors, motion } from '../design-system';
+import { motion } from '../design-system/tokens';
+import { useThemePalette } from '../design-system/useThemedStyles';
 import { useReducedMotion } from '../design-system/useReducedMotion';
 
 const AnimatedImage = Animated.createAnimatedComponent(Image);
@@ -146,6 +147,7 @@ export function SpeciesArt({
   imageStyle?: StyleProp<ImageStyle>;
   markSize?: number;
 }) {
+  const c = useThemePalette();
   const photo = resolveBirdPhoto(bird);
   const seed = hash(`${bird.id}-${bird.name}`);
   const plate = PLATES[seed % PLATES.length];
@@ -154,7 +156,7 @@ export function SpeciesArt({
 
   if (photo) {
     return (
-      <View style={[styles.frame, style]}>
+      <View style={[styles.frame, { backgroundColor: c.surfaceSubtle }, style]}>
         <FadeInPhoto source={photo.source} style={imageStyle} />
         <View pointerEvents="none" style={styles.photoVignette} />
       </View>
@@ -201,7 +203,7 @@ export function SpeciesArt({
 }
 
 const styles = StyleSheet.create({
-  frame: { overflow: 'hidden', backgroundColor: colors.surfaceSubtle },
+  frame: { overflow: 'hidden' },
   photo: { width: '100%', height: '100%' },
   photoVignette: {
     position: 'absolute',

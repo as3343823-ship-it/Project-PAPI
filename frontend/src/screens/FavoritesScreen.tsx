@@ -1,26 +1,31 @@
 /**
- * Tela Favoritas — reconstruída com base no design de referência Olondjila Atlas.
+ * Ecrã Favoritas — lista de aves guardadas pelo observador.
  *
- * Preserva a lógica de favoritos (catálogo + sincronização com Supabase) e
- * aplica o visual de referência (cards 40% imagem / 60% metadados, chips de
- * filtro).
+ * Preserva a lógica de favoritos (catálogo + sincronização com Supabase) e usa
+ * os tokens semânticos do tema activo. Nunca substitui a foto da espécie por
+ * uma imagem de outra ave.
  */
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useAppAuth, useAppState, useCatalogBirds, Bird } from '../screens';
-
+import { useAppAuth } from '../providers/AppAuthProvider';
+import { useAppState } from '../state/AppContext';
+import { useCatalogBirds } from '../hooks/useCatalogBirds';
+import { useTextScale } from '../hooks/useTextScale';
+import { dimensions, radii, spacing, typography, type ThemePalette } from '../design-system/tokens';
+import { useThemePalette, useThemedStyles } from '../design-system/useThemedStyles';
 import {
   AtlasScreen,
   AtlasHeader,
   AtlasButton,
   AtlasSpeciesCard,
   AtlasFilterChip,
+  AtlasIconButton,
+  AtlasEmptyState,
+  AtlasLoading,
 } from '../components/atlas';
-
-import { atlasColors } from '../design-system/atlasTokens';
 
 const FILTERS: { id: string; label: string }[] = [
   { id: 'Todas', label: 'Todas' },
@@ -32,6 +37,9 @@ export function FavoritesScreen() {
   const { favorites } = useAppState();
   const { status } = useAppAuth();
   const { birds: catalog } = useCatalogBirds();
+  const c = useThemePalette();
+  const { styles } = useThemedStyles(createStyles);
+  const { scaled } = useTextScale();
   const [filter, setFilter] = useState('Todas');
 
   useEffect(() => {
@@ -40,51 +48,64 @@ export function FavoritesScreen() {
 
   if (status === 'loading') {
     return (
-      <AtlasScreen style={styles.screen}>
+      <AtlasScreen>
         <AtlasHeader overline="Sessão" title="Favoritas" />
-        <View style={styles.center}>
-          <Text style={styles.loadingText}>A carregar sessão…</Text>
-        </View>
+        <AtlasLoading message="A carregar sessão…" />
       </AtlasScreen>
     );
   }
   if (status !== 'signed_in') {
     return (
-      <AtlasScreen style={styles.screen}>
+      <AtlasScreen>
         <AtlasHeader overline="Acesso" title="Favoritas" />
-        <View style={styles.emptyAuth}>
-          <Text style={styles.emptyTitle}>Início de sessão necessário</Text>
-          <Text style={styles.emptyBody}>Inicia sessão para ver os teus favoritos.</Text>
-          <AtlasButton label="Entrar" onPress={() => router.push('/login')} variant="primary" style={styles.fullButton} />
-        </View>
+        <AtlasEmptyState
+          icon="heart-outline"
+          title="Início de sessão necessário"
+          body="Inicia sessão para ver os teus favoritos."
+          action={
+            <AtlasButton
+              label="Entrar"
+              onPress={() => router.push('/login')}
+              variant="primary"
+              style={styles.fullButton}
+            />
+          }
+        />
       </AtlasScreen>
     );
   }
 
-  const savedBirds = catalog.filter((bird: Bird) => favorites.includes(bird.id));
-  const visible = filter === 'Todas'
-    ? savedBirds
-    : savedBirds.filter((bird: Bird) => (filter === 'Endémicas' ? bird.endemic : !bird.endemic));
+  const savedBirds = catalog.filter((bird) => favorites.includes(bird.id));
+  const visible =
+    filter === 'Todas'
+      ? savedBirds
+      : savedBirds.filter((bird) => (filter === 'Endémicas' ? bird.endemic : !bird.endemic));
 
   return (
-    <AtlasScreen style={styles.screen}>
+    <AtlasScreen>
       <AtlasHeader
         overline="As minhas listas"
         title="Favoritas"
         left={
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Voltar" style={styles.backWrap}>
-            <Ionicons name="arrow-back" size={20} color={atlasColors.ceruleanSky} />
-          </TouchableOpacity>
+          <AtlasIconButton
+            icon="arrow-back"
+            accessibilityLabel="Voltar"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/perfil'))}
+            tone="ghost"
+          />
         }
         right={
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Adicionar favorito" style={styles.iconWrap}>
-            <Ionicons name="add" size={20} color={atlasColors.ceruleanSky} />
-          </TouchableOpacity>
+          <AtlasIconButton
+            icon="add"
+            accessibilityLabel="Explorar catálogo para adicionar favoritos"
+            onPress={() => router.push('/explorar')}
+            tone="accent"
+          />
         }
         subtitle={`${savedBirds.length} espécie${savedBirds.length === 1 ? '' : 's'} guardada${savedBirds.length === 1 ? '' : 's'} para consultar em campo.`}
       />
 
-      <View style={styles.section}>
+      <View style={styles.content}>
         <View style={styles.chipsRow}>
           {FILTERS.map((item) => {
             const selected = filter === item.id;
@@ -99,108 +120,86 @@ export function FavoritesScreen() {
             );
           })}
         </View>
-      </View>
 
-      <View style={styles.listSection}>
-        {visible.map((bird: Bird) => (
-          <AtlasSpeciesCard
-            key={bird.id}
-            imageSource={(bird as any).image ?? require('../../assets/turaco.jpg')}
-            imageCredit={bird.imageCredit}
-            badge={bird.endemic ? 'Endémica' : undefined}
-            name={bird.name}
-            scientific={bird.scientific}
-            description={bird.habitat}
-            status={favorites.includes(bird.id) ? 'Guardada' : undefined}
-            onPress={() => router.push(`/ficha-ave/${bird.id}`)}
-          />
-        ))}
-        {visible.length === 0 ? (
-          <View style={styles.emptyFavorites}>
-            <Ionicons name="bookmark-outline" size={32} color={atlasColors.lightOnSurfaceVariant} />
-            <Text style={styles.emptyFavoritesTitle}>Ainda sem espécies nesta lista</Text>
-            <Text style={styles.emptyFavoritesBody}>
-              Explora o catálogo e toca no coração para guardar as aves que queres consultar.
-            </Text>
-            <AtlasButton
-              label="Explorar o catálogo"
-              onPress={() => router.push('/explorar')}
-              variant="primary"
-              style={styles.fullButton}
+        <View style={styles.listSection}>
+          {visible.map((bird) => (
+            <AtlasSpeciesCard
+              key={bird.id}
+              imageSource={bird.image}
+              imageCredit={bird.imageCredit}
+              badge={bird.endemic ? 'Endémica' : undefined}
+              name={bird.name}
+              scientific={bird.scientific}
+              description={bird.habitat}
+              status="Guardada"
+              onPress={() => router.push(`/ficha-ave/${bird.id}`)}
             />
-          </View>
-        ) : null}
-      </View>
-
-      <View style={styles.tipCard}>
-        <View style={styles.tipHeader}>
-          <Ionicons name="list-outline" size={18} color={atlasColors.ceruleanSky} />
-          <Text style={styles.tipTitle}>Listas de campo</Text>
+          ))}
+          {visible.length === 0 ? (
+            <AtlasEmptyState
+              icon="bookmark-outline"
+              title="Ainda sem espécies nesta lista"
+              body="Explora o catálogo e toca no coração para guardar as aves que queres consultar."
+              action={
+                <AtlasButton
+                  label="Explorar o catálogo"
+                  onPress={() => router.push('/explorar')}
+                  variant="primary"
+                  style={styles.fullButton}
+                />
+              }
+            />
+          ) : null}
         </View>
-        <Text style={styles.tipBody}>
-          Guarda as espécies de cada saída e usa o catálogo para confirmar nomes, habitat e estatuto antes de partir.
-        </Text>
+
+        <View style={[styles.tipCard, { backgroundColor: c.surfaceSubtle, borderColor: c.border }]}>
+          <View style={styles.tipHeader}>
+            <Ionicons name="list-outline" size={18} color={c.accentText} />
+            <Text style={[styles.tipTitle, { color: c.ink }, scaled(15, 20)]}>Listas de campo</Text>
+          </View>
+          <Text style={[styles.tipBody, { color: c.textSecondary }, scaled(13, 19)]}>
+            Guarda as espécies de cada saída e usa o catálogo para confirmar nomes, habitat e estatuto antes de partir.
+          </Text>
+        </View>
       </View>
     </AtlasScreen>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: atlasColors.galleryIvory },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  loadingText: { marginTop: 8, fontSize: 12, color: atlasColors.lightOnSurfaceVariant },
-  emptyAuth: { alignItems: 'center', paddingHorizontal: 20, marginTop: 40 },
-  emptyTitle: { fontFamily: 'serif', fontSize: 20, fontWeight: '600', color: atlasColors.lightOnSurface },
-  emptyBody: { fontSize: 12, color: atlasColors.lightOnSurfaceVariant, marginTop: 4, textAlign: 'center', lineHeight: 16 },
-  fullButton: { width: '100%', marginTop: 10 },
-  backWrap: { padding: 6 },
-  iconWrap: { padding: 6 },
-  section: { marginHorizontal: 20, marginBottom: 12 },
-  chipsRow: { flexDirection: 'row', gap: 8 },
-  listSection: { marginHorizontal: 20 },
-  emptyFavorites: {
-    alignItems: 'center',
-    paddingVertical: 40,
-    marginHorizontal: 20,
-  },
-  emptyFavoritesTitle: {
-    fontFamily: 'serif',
-    fontSize: 18,
-    fontWeight: '600',
-    color: atlasColors.lightOnSurface,
-    marginTop: 8,
-  },
-  emptyFavoritesBody: {
-    fontSize: 12,
-    color: atlasColors.lightOnSurfaceVariant,
-    marginTop: 4,
-    textAlign: 'center',
-    lineHeight: 16,
-  },
-  tipCard: {
-    marginHorizontal: 20,
-    marginTop: 16,
-    padding: 16,
-    borderRadius: 10,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: atlasColors.lightOutlineVariant,
-    backgroundColor: atlasColors.ochreTracked,
-  },
-  tipHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 6,
-  },
-  tipTitle: {
-    fontFamily: 'serif',
-    fontSize: 14,
-    fontWeight: '600',
-    color: atlasColors.ceruleanSky,
-  },
-  tipBody: {
-    fontSize: 12,
-    color: atlasColors.lightOnSurfaceVariant,
-    lineHeight: 16,
-  },
-});
+const createStyles = (c: ThemePalette) =>
+  StyleSheet.create({
+    content: {
+      paddingHorizontal: dimensions.screenGutter,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    chipsRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+      marginBottom: spacing.base,
+    },
+    listSection: {},
+    fullButton: { width: '100%', marginTop: spacing.sm },
+    tipCard: {
+      marginTop: spacing.base,
+      padding: spacing.base,
+      borderRadius: radii.md,
+      borderWidth: StyleSheet.hairlineWidth,
+    },
+    tipHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      marginBottom: spacing.sm,
+      minWidth: 0,
+    },
+    tipTitle: {
+      fontFamily: typography.family.display,
+      fontWeight: typography.weight.bold,
+      flexShrink: 1,
+    },
+    tipBody: {
+      fontFamily: typography.family.ui,
+    },
+  });

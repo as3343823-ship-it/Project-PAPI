@@ -1,11 +1,11 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname, useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AppProvider } from '../screens';
+import { AppProvider } from '../state/AppContext';
 import { AppAuthProvider, useAppAuth } from '../providers/AppAuthProvider';
 import { ThemeProvider } from '../hooks/useTheme';
-import { useReducedMotion } from '../components/motion';
-import { useEffect } from 'react';
-import { useRouter } from 'expo-router';
+import { TextScaleProvider } from '../hooks/useTextScale';
+import { ReducedMotionProvider, useReducedMotion } from '../design-system/useReducedMotion';
 
 /** Rotas públicas que não requerem autenticação. */
 const PUBLIC_ROUTES = new Set([
@@ -19,12 +19,10 @@ const PUBLIC_ROUTES = new Set([
 /**
  * Guarda de navegação: a aplicação começa sempre pelo Login. Rotas privadas
  * são protegidas e redirecionam para /login quando não há sessão ativa.
- *
- * Este componente vive dentro do AppAuthProvider, pelo pode consumir
- * useAppAuth em segurança.
  */
 function AuthGuard() {
   const router = useRouter();
+  const pathname = usePathname();
   const { status } = useAppAuth();
 
   useEffect(() => {
@@ -32,7 +30,7 @@ function AuthGuard() {
     // piscar do ecrã de login antes de saber se existe sessão válida).
     if (status === 'loading') return;
 
-    const currentPath = (router as any).pathname;
+    const currentPath = pathname ?? '';
     const isPublicRoute = PUBLIC_ROUTES.has(currentPath);
 
     if (status === 'signed_out' && !isPublicRoute) {
@@ -45,30 +43,41 @@ function AuthGuard() {
     if (status === 'signed_in' && isPublicRoute && currentPath !== '/auth/callback') {
       router.replace('/');
     }
-  }, [status, router]);
+  }, [pathname, status, router]);
 
   return null;
 }
 
-export default function RootLayout() {
+function RootNavigator() {
   const reducedMotion = useReducedMotion();
 
   return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        animation: reducedMotion ? 'none' : 'slide_from_right',
+        gestureEnabled: !reducedMotion,
+        contentStyle: { backgroundColor: 'transparent' },
+      }}
+    />
+  );
+}
+
+export default function RootLayout() {
+  return (
     <SafeAreaProvider>
-      <AppAuthProvider>
-        <AuthGuard />
-        <ThemeProvider>
-          <AppProvider>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                animation: reducedMotion ? 'none' : 'slide_from_right',
-                gestureEnabled: !reducedMotion,
-              }}
-            />
-          </AppProvider>
-        </ThemeProvider>
-      </AppAuthProvider>
+      <ReducedMotionProvider>
+        <AppAuthProvider>
+          <AuthGuard />
+          <ThemeProvider>
+            <TextScaleProvider>
+              <AppProvider>
+                <RootNavigator />
+              </AppProvider>
+            </TextScaleProvider>
+          </ThemeProvider>
+        </AppAuthProvider>
+      </ReducedMotionProvider>
     </SafeAreaProvider>
   );
 }

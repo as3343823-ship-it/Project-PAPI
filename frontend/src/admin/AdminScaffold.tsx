@@ -2,12 +2,21 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { AppFrame, MainScroll } from '../screens';
-import { colors, dimensions, spacing, typography } from '../design-system';
+import { AppFrame, MainScroll } from '../components/atlas';
+import {
+  dimensions,
+  radii,
+  spacing,
+  typography,
+  type ThemePalette,
+} from '../design-system/tokens';
+import { useThemePalette, useThemedStyles } from '../design-system/useThemedStyles';
+import { useTextScale } from '../hooks/useTextScale';
 
 /**
- * Moldura comum do painel administrativo: cabeçalho escuro, navegação de
- * regresso e conteúdo rolável dentro do mesmo enquadramento da aplicação.
+ * Moldura comum do painel administrativo: cabeçalho com o tema activo,
+ * navegação de regresso e conteúdo rolável dentro do mesmo enquadramento da
+ * aplicação. Os alvos de toque respeitam os 44 px mínimos.
  */
 export function AdminScaffold({
   title,
@@ -24,6 +33,10 @@ export function AdminScaffold({
   scroll?: boolean;
   children: React.ReactNode;
 }) {
+  const c = useThemePalette();
+  const { styles } = useThemedStyles(createStyles);
+  const { scaled } = useTextScale();
+
   return (
     <AppFrame showNav={false} scene="page">
       <View style={styles.shell}>
@@ -35,14 +48,23 @@ export function AdminScaffold({
             onPress={() => router.replace(backTo as never)}
             style={({ pressed }) => [styles.backButton, pressed && styles.backPressed]}
           >
-            <Ionicons name="arrow-back" size={21} color={colors.amberLight} />
+            <Ionicons name="arrow-back" size={21} color={c.accentText} />
           </Pressable>
           <View style={styles.headerText}>
-            <Text style={styles.overline}>ADMINISTRAÇÃO</Text>
-            <Text accessibilityRole="header" style={styles.title}>
+            <Text style={[styles.overline, { color: c.accentText }, scaled(11, 15)]}>
+              ADMINISTRAÇÃO
+            </Text>
+            <Text
+              accessibilityRole="header"
+              style={[styles.title, { color: c.ink }, scaled(23, 29)]}
+            >
               {title}
             </Text>
-            {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+            {subtitle ? (
+              <Text style={[styles.subtitle, { color: c.textSecondary }, scaled(13, 18)]}>
+                {subtitle}
+              </Text>
+            ) : null}
           </View>
           {action}
         </View>
@@ -56,49 +78,45 @@ export function AdminScaffold({
   );
 }
 
-const styles = StyleSheet.create({
-  shell: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    paddingHorizontal: dimensions.screenGutter,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.base,
-  },
-  backButton: {
-    width: dimensions.iconButton,
-    height: dimensions.iconButton,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.10)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.18)',
-    marginTop: 2,
-  },
-  backPressed: { opacity: 0.75 },
-  headerText: { flex: 1, gap: 2 },
-  overline: {
-    color: colors.amberLight,
-    fontSize: typography.size.overline,
-    lineHeight: 14,
-    fontWeight: typography.weight.heavy,
-    letterSpacing: typography.tracking.widest,
-  },
-  title: {
-    color: colors.paper,
-    fontFamily: typography.family.display,
-    fontSize: typography.size.titleSmall,
-    lineHeight: typography.lineHeight.titleSmall,
-    fontWeight: typography.weight.bold,
-    letterSpacing: typography.tracking.snug,
-  },
-  subtitle: {
-    color: 'rgba(251,246,236,0.78)',
-    fontSize: typography.size.caption,
-    lineHeight: typography.lineHeight.caption,
-  },
-  content: { paddingBottom: 120 },
-  contentFlex: { flex: 1 },
-});
+const createStyles = (c: ThemePalette) =>
+  StyleSheet.create({
+    shell: { flex: 1 },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.md,
+      paddingHorizontal: dimensions.screenGutter,
+      paddingTop: spacing.sm,
+      paddingBottom: spacing.base,
+    },
+    backButton: {
+      width: dimensions.iconButton,
+      height: dimensions.iconButton,
+      borderRadius: radii.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: c.surface,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: c.border,
+      marginTop: 2,
+    },
+    backPressed: { opacity: 0.75 },
+    headerText: { flex: 1, gap: 2 },
+    overline: {
+      fontSize: typography.size.micro,
+      lineHeight: typography.lineHeight.micro,
+      fontWeight: typography.weight.heavy,
+      letterSpacing: typography.tracking.widest,
+    },
+    title: {
+      fontFamily: typography.family.display,
+      fontWeight: typography.weight.bold,
+      letterSpacing: typography.tracking.snug,
+    },
+    subtitle: {
+      fontSize: typography.size.label,
+      lineHeight: typography.lineHeight.label,
+    },
+    content: { paddingBottom: 120 },
+    contentFlex: { flex: 1 },
+  });

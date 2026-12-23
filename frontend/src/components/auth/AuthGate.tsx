@@ -10,6 +10,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useEffect } from 'react';
 import { router } from 'expo-router';
 import { useAppAuth } from '../../providers/AppAuthProvider';
+import { useThemePalette } from '../../design-system/useThemedStyles';
 
 type Props = {
   children: import('react').ReactNode;
@@ -17,6 +18,7 @@ type Props = {
 
 export function AuthGate({ children }: Props) {
   const { status } = useAppAuth();
+  const c = useThemePalette();
 
   useEffect(() => {
     if (status === 'loading') return;
@@ -28,8 +30,8 @@ export function AuthGate({ children }: Props) {
 
   if (status === 'loading') {
     return (
-      <View style={styles.container}>
-        <ActivityIndicator size="large" color="#1B6CA8" />
+      <View style={[styles.container, { backgroundColor: c.background }]}>
+        <ActivityIndicator size="large" color={c.accentText} />
       </View>
     );
   }
@@ -42,6 +44,5 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FAF9F5',
   },
 });

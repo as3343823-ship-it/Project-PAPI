@@ -1,31 +1,35 @@
 /**
- * Tela Registo — reconstruída com base no design de referência Olondjila Atlas.
+ * Ecrã de criação de conta.
  *
- * Preserva a lógica de criação de conta (Supabase Auth + metadados) e aplica o
- * visual de referência (paleta cerulean-sky / vermilion-action, campos com
- * label, toggle de termos).
+ * Preserva a lógica de criação de conta (Supabase Auth + metadados) e usa os
+ * tokens semânticos do tema activo.
  */
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useAppAuth } from '../screens';
+import { useAppAuth } from '../providers/AppAuthProvider';
 import { validateRegistrationInput } from '../services/authFlow.mjs';
 import { AuthServiceError } from '../services/auth';
-
+import { radii, spacing, typography, type ThemePalette } from '../design-system/tokens';
+import { useThemePalette, useThemedStyles } from '../design-system/useThemedStyles';
+import { useTextScale } from '../hooks/useTextScale';
 import {
   AtlasScreen,
   AtlasHeader,
   AtlasAuthCard,
   AtlasButton,
   AtlasTextField,
+  AtlasIconButton,
+  AtlasInfoBanner,
 } from '../components/atlas';
-
-import { atlasColors } from '../design-system/atlasTokens';
 
 export function RegisterScreen() {
   const { status, signUp } = useAppAuth();
+  const c = useThemePalette();
+  const { styles } = useThemedStyles(createStyles);
+  const { scaled } = useTextScale();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [province, setProvince] = useState('');
@@ -58,129 +62,186 @@ export function RegisterScreen() {
       else router.replace('/');
     } catch (error) {
       setError(
-        error instanceof AuthServiceError ? error.message : 'Não foi possível criar a conta. Tenta de novo.',
+        error instanceof AuthServiceError
+          ? error.message
+          : 'Não foi possível criar a conta. Tenta de novo.',
       );
     } finally {
       setSubmitting(false);
     }
   };
 
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/login');
+  };
+
   return (
-    <AtlasScreen style={styles.screen}>
+    <AtlasScreen>
       <AtlasHeader
         overline="Nova Conta"
         title="Junte-se à Olondjila"
         left={
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Voltar" style={styles.backWrap}>
-            <Ionicons name="arrow-back" size={20} color={atlasColors.ceruleanSky} />
-          </TouchableOpacity>
+          <AtlasIconButton
+            icon="arrow-back"
+            accessibilityLabel="Voltar"
+            onPress={goBack}
+            tone="ghost"
+          />
         }
         subtitle="Registe espécies, acompanhe o progresso e descubra a biodiversidade angolana."
       />
 
-      <AtlasAuthCard style={styles.card}>
-        <View style={styles.form}>
-          <AtlasTextField
-            label="Nome completo"
-            placeholder="O seu nome"
-            autoFocus
-            value={name}
-            onChangeText={setName}
-            leading={<Ionicons name="person-outline" size={18} color={atlasColors.lightOnSurfaceVariant} />}
-          />
-          <AtlasTextField
-            label="E-mail"
-            placeholder="nome@exemplo.com"
-            keyboardType="email-address"
-            value={email}
-            onChangeText={setEmail}
-            leading={<Ionicons name="mail-outline" size={18} color={atlasColors.lightOnSurfaceVariant} />}
-          />
-          <AtlasTextField
-            label="Província"
-            placeholder="Selecione a sua província"
-            value={province}
-            onChangeText={setProvince}
-            leading={<Ionicons name="location-outline" size={18} color={atlasColors.lightOnSurfaceVariant} />}
-          />
-          <AtlasTextField
-            label="Palavra-passe"
-            placeholder="Mínimo 8 caracteres"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-            leading={<Ionicons name="lock-closed-outline" size={18} color={atlasColors.lightOnSurfaceVariant} />}
-          />
+      <View style={styles.body}>
+        <AtlasAuthCard>
+          <View style={styles.form}>
+            <AtlasTextField
+              label="Nome completo"
+              placeholder="O seu nome"
+              autoFocus
+              value={name}
+              onChangeText={setName}
+              leading={<Ionicons name="person-outline" size={18} color={c.textSecondary} />}
+            />
+            <AtlasTextField
+              label="E-mail"
+              placeholder="nome@exemplo.com"
+              keyboardType="email-address"
+              value={email}
+              onChangeText={setEmail}
+              leading={<Ionicons name="mail-outline" size={18} color={c.textSecondary} />}
+            />
+            <AtlasTextField
+              label="Província"
+              placeholder="Selecione a sua província"
+              value={province}
+              onChangeText={setProvince}
+              leading={<Ionicons name="location-outline" size={18} color={c.textSecondary} />}
+            />
+            <AtlasTextField
+              label="Palavra-passe"
+              placeholder="Mínimo 8 caracteres"
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+              leading={<Ionicons name="lock-closed-outline" size={18} color={c.textSecondary} />}
+            />
 
-          <TouchableOpacity
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: terms }}
-            onPress={() => setTerms((current) => !current)}
-            style={styles.termsRow}
-          >
-            <Ionicons name={terms ? 'checkbox' : 'square-outline'} size={20} color={terms ? atlasColors.ceruleanSky : atlasColors.lightOnSurfaceVariant} />
-            <Text style={styles.termsText}>Concordo com os Termos e a Política de Privacidade.</Text>
-          </TouchableOpacity>
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: terms }}
+              accessibilityLabel="Concordo com os Termos e a Política de Privacidade"
+              onPress={() => setTerms((current) => !current)}
+              style={styles.termsRow}
+            >
+              <Ionicons
+                name={terms ? 'checkbox' : 'square-outline'}
+                size={22}
+                color={terms ? c.accentText : c.textSecondary}
+              />
+              <Text style={[styles.termsText, scaled(14, 20)]}>
+                Concordo com os Termos e a Política de Privacidade.
+              </Text>
+            </Pressable>
 
-          {error ? <Text style={styles.errorText}>{error}</Text> : null}
-          {pending ? (
-            <Text style={styles.pendingText}>Se o registo puder ser concluído, receberás uma mensagem para confirmar o endereço.</Text>
-          ) : null}
+            {error ? (
+              <AtlasInfoBanner tone="danger" style={styles.inlineBanner}>
+                <Text style={[styles.errorText, scaled(13, 19)]}>{error}</Text>
+              </AtlasInfoBanner>
+            ) : null}
+            {pending ? (
+              <AtlasInfoBanner tone="warm" style={styles.inlineBanner}>
+                <Text style={[styles.pendingText, scaled(13, 19)]}>
+                  Se o registo puder ser concluído, receberás uma mensagem para confirmar o endereço.
+                </Text>
+              </AtlasInfoBanner>
+            ) : null}
 
-          <AtlasButton
-            label={submitting ? 'A criar conta…' : 'Criar conta'}
-            onPress={submit}
-            disabled={submitting}
-            variant="primary"
-            leading={<Ionicons name="person-add-outline" size={18} color={atlasColors.white} />}
-            style={styles.fullButton}
-          />
-          <Text style={styles.authFoot}>
-            Já tem conta?{' '}
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Entrar" onPress={() => router.push('/login')} style={styles.linkWrap}>
-              <Text style={styles.linkBold}>Entrar</Text>
-            </TouchableOpacity>
-          </Text>
-        </View>
-      </AtlasAuthCard>
+            <AtlasButton
+              label={submitting ? 'A criar conta…' : 'Criar conta'}
+              onPress={submit}
+              disabled={submitting}
+              variant="primary"
+              leading={<Ionicons name="person-add-outline" size={18} color={c.onPrimary} />}
+              style={styles.fullButton}
+            />
+
+            <View style={styles.footRow}>
+              <Text style={[styles.authFoot, scaled(14, 20)]}>Já tem conta?</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Entrar"
+                onPress={() => router.push('/login')}
+                style={styles.linkTarget}
+              >
+                <Text style={[styles.linkBold, scaled(14, 20)]}>Entrar</Text>
+              </Pressable>
+            </View>
+          </View>
+        </AtlasAuthCard>
+      </View>
     </AtlasScreen>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: atlasColors.galleryIvory },
-  card: { width: '100%', maxWidth: 340, alignSelf: 'center' },
-  form: { gap: 10 },
-  backWrap: { padding: 6 },
-  termsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginVertical: 6,
-  },
-  termsText: {
-    fontSize: 12,
-    color: atlasColors.lightOnSurfaceVariant,
-    lineHeight: 16,
-  },
-  errorText: { marginTop: 6, fontSize: 12, color: atlasColors.lightError },
-  pendingText: {
-    marginTop: 6,
-    fontSize: 12,
-    color: atlasColors.lightOnSurfaceVariant,
-  },
-  fullButton: { width: '100%', marginTop: 8 },
-  authFoot: {
-    marginTop: 10,
-    fontSize: 12,
-    color: atlasColors.lightOnSurfaceVariant,
-    textAlign: 'center',
-  },
-  linkWrap: { paddingVertical: 2, paddingHorizontal: 2 },
-  linkBold: {
-    fontSize: 12,
-    color: atlasColors.ceruleanSky,
-    fontWeight: '700',
-    textDecorationLine: 'underline',
-  },
-});
+const createStyles = (c: ThemePalette) =>
+  StyleSheet.create({
+    body: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.base,
+      paddingBottom: spacing.xxl,
+      alignItems: 'center',
+    },
+    form: { gap: spacing.md },
+    termsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      minHeight: 44,
+      paddingVertical: spacing.xs,
+    },
+    termsText: {
+      flex: 1,
+      color: c.textSecondary,
+      fontFamily: typography.family.ui,
+    },
+    inlineBanner: {
+      marginHorizontal: 0,
+      marginBottom: 0,
+      padding: spacing.md,
+      borderRadius: radii.md,
+    },
+    errorText: {
+      color: c.danger,
+      fontFamily: typography.family.ui,
+      fontWeight: typography.weight.semibold,
+    },
+    pendingText: {
+      color: c.ink,
+      fontFamily: typography.family.ui,
+    },
+    fullButton: { width: '100%' },
+    footRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: spacing.xs,
+      columnGap: spacing.xs,
+    },
+    authFoot: {
+      color: c.textSecondary,
+      textAlign: 'center',
+    },
+    linkTarget: {
+      minHeight: 44,
+      justifyContent: 'center',
+      paddingHorizontal: spacing.xs,
+    },
+    linkBold: {
+      color: c.accentText,
+      fontFamily: typography.family.ui,
+      fontWeight: typography.weight.bold,
+      textDecorationLine: 'underline',
+    },
+  });

@@ -17,11 +17,14 @@ import {
   SearchField,
   StatePanel,
   StatusTag,
-  colors,
+  dimensions,
   shadows,
   spacing,
   typography,
+  useThemedStyles,
+  type ThemePalette,
 } from '../design-system';
+import { useTextScale } from '../hooks/useTextScale';
 
 const FILTERS = ['Ativas', 'Inativas', 'Todas'] as const;
 
@@ -38,6 +41,8 @@ export function AdminBirdList() {
   const [listError, setListError] = useState<string | null>(null);
   const [pending, setPending] = useState<AdminBird | null>(null);
   const [deactivating, setDeactivating] = useState(false);
+  const { styles } = useThemedStyles(createStyles);
+  const { scaled } = useTextScale();
 
   const active = filter === 'Ativas' ? true : filter === 'Inativas' ? false : undefined;
 
@@ -167,8 +172,10 @@ export function AdminBirdList() {
               <InfoCard key={bird.id} style={styles.card}>
                 <View style={styles.cardHeader}>
                   <View style={styles.cardTitleWrap}>
-                    <Text style={styles.cardTitle}>{bird.name}</Text>
-                    <Text style={styles.cardScientific}>{bird.scientific_name}</Text>
+                    <Text style={[styles.cardTitle, scaled(18, 24)]}>{bird.name}</Text>
+                    <Text style={[styles.cardScientific, scaled(12, 17)]}>
+                      {bird.scientific_name}
+                    </Text>
                   </View>
                   <StatusTag
                     label={bird.is_active ? 'Ativa' : 'Inativa'}
@@ -226,7 +233,7 @@ export function AdminBirdList() {
         title="Desativar espécie"
         placement="center"
       >
-        <Text style={styles.modalBody}>
+        <Text style={[styles.modalBody, scaled(14, 20)]}>
           A espécie «{pending?.name}» deixará de aparecer no catálogo público. As observações e
           recursos associados são preservados.
         </Text>
@@ -250,34 +257,33 @@ export function AdminBirdList() {
   );
 }
 
-const styles = StyleSheet.create({
-  controls: { gap: spacing.md, paddingHorizontal: 20, paddingBottom: spacing.base },
-  filters: { flexDirection: 'row', gap: spacing.sm },
-  padded: { paddingHorizontal: 20 },
-  list: { gap: spacing.md, paddingHorizontal: 20 },
-  card: { gap: spacing.sm, ...shadows.sm },
-  cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  cardTitleWrap: { flex: 1, gap: 2 },
-  cardTitle: {
-    color: colors.ink,
-    fontFamily: typography.family.display,
-    fontSize: typography.size.subheading,
-    lineHeight: typography.lineHeight.subheading,
-    fontWeight: typography.weight.bold,
-  },
-  cardScientific: {
-    color: colors.textSecondary,
-    fontSize: typography.size.caption,
-    lineHeight: typography.lineHeight.caption,
-    fontStyle: 'italic',
-  },
-  tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  cardActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
-  flex1: { flex: 1 },
-  modalBody: {
-    color: colors.textSecondary,
-    fontSize: typography.size.bodySmall,
-    lineHeight: typography.lineHeight.bodySmall,
-  },
-  modalActions: { flexDirection: 'row', gap: spacing.sm },
-});
+const createStyles = (c: ThemePalette) =>
+  StyleSheet.create({
+    controls: {
+      gap: spacing.md,
+      paddingHorizontal: dimensions.screenGutter,
+      paddingBottom: spacing.base,
+    },
+    filters: { flexDirection: 'row', gap: spacing.sm },
+    padded: { paddingHorizontal: dimensions.screenGutter },
+    list: { gap: spacing.md, paddingHorizontal: dimensions.screenGutter },
+    card: { gap: spacing.sm, ...shadows.sm },
+    cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+    cardTitleWrap: { flex: 1, gap: 2 },
+    cardTitle: {
+      color: c.ink,
+      fontFamily: typography.family.display,
+      fontWeight: typography.weight.bold,
+    },
+    cardScientific: {
+      color: c.textSecondary,
+      fontStyle: 'italic',
+    },
+    tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+    cardActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
+    flex1: { flex: 1 },
+    modalBody: {
+      color: c.textSecondary,
+    },
+    modalActions: { flexDirection: 'row', gap: spacing.sm },
+  });

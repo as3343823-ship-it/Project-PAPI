@@ -10,7 +10,15 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, motion, radii, shadows, spacing, typography } from '../design-system';
+import {
+  motion,
+  radii,
+  shadows,
+  spacing,
+  typography,
+  type ThemePalette,
+} from '../design-system/tokens';
+import { useThemePalette, useThemedStyles } from '../design-system/useThemedStyles';
 import { useReducedMotion } from '../design-system/useReducedMotion';
 
 export { useReducedMotion };
@@ -139,7 +147,7 @@ export function Reveal({
 export function SuccessBadge({
   visible = true,
   size = 28,
-  color = colors.forestRaised,
+  color,
   style,
 }: {
   visible?: boolean;
@@ -148,6 +156,8 @@ export function SuccessBadge({
   style?: StyleProp<ViewStyle>;
 }) {
   const reduced = useReducedMotion();
+  const c = useThemePalette();
+  const { styles } = useThemedStyles(createStyles);
   const [scale] = useState(() => new Animated.Value(visible ? (reduced ? 1 : 0.92) : 0.92));
   const [opacity] = useState(() => new Animated.Value(visible ? 1 : 0));
 
@@ -188,8 +198,13 @@ export function SuccessBadge({
         style,
       ]}
     >
-      <View style={[styles.successRing, { width: size - 8, height: size - 8, borderRadius: (size - 8) / 2 }]}>
-        <Ionicons name="checkmark" size={size * 0.48} color={color} />
+      <View
+        style={[
+          styles.successRing,
+          { width: size - 8, height: size - 8, borderRadius: (size - 8) / 2 },
+        ]}
+      >
+        <Ionicons name="checkmark" size={size * 0.48} color={color ?? c.forestRaised} />
       </View>
     </Animated.View>
   );
@@ -207,17 +222,23 @@ export function SkeletonBlock({
   radius?: number;
   style?: StyleProp<ViewStyle>;
 }) {
+  const { styles } = useThemedStyles(createStyles);
   return <View style={[styles.skeleton, { height, width, borderRadius: radius }, style]} />;
 }
 
 export function SkeletonCard({ lines = 2 }: { lines?: number }) {
+  const { styles } = useThemedStyles(createStyles);
   return (
     <View style={styles.skeletonCard}>
       <SkeletonBlock height={58} width={58} radius={radii.md} />
       <View style={styles.skeletonCopy}>
         <SkeletonBlock height={12} width="68%" />
         {Array.from({ length: lines }).map((_, index) => (
-          <SkeletonBlock key={`line-${index}`} height={9} width={index === lines - 1 ? '42%' : '86%'} />
+          <SkeletonBlock
+            key={`line-${index}`}
+            height={9}
+            width={index === lines - 1 ? '42%' : '86%'}
+          />
         ))}
       </View>
     </View>
@@ -238,6 +259,8 @@ export function Toast({
   bottom?: number;
 }) {
   const reduced = useReducedMotion();
+  const c = useThemePalette();
+  const { styles } = useThemedStyles(createStyles);
   const [progress] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -280,6 +303,8 @@ export function Toast({
         styles.toast,
         {
           bottom,
+          backgroundColor: c.primary,
+          borderColor: c.borderStrong,
           opacity: progress,
           transform: [
             {
@@ -289,71 +314,68 @@ export function Toast({
         },
       ]}
     >
-      <View style={styles.toastIcon}>
-        <Ionicons name="checkmark" size={14} color={colors.forestDeep} />
+      <View style={[styles.toastIcon, { backgroundColor: c.accentFill }]}>
+        <Ionicons name="checkmark" size={14} color={c.onAccentFill} />
       </View>
-      <Text style={styles.toastText}>{message}</Text>
+      <Text style={[styles.toastText, { color: c.onPrimary }]}>{message}</Text>
     </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
-  skeleton: { backgroundColor: colors.surfaceSubtle },
-  skeletonCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radii.card,
-    backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-  skeletonCopy: { flex: 1, gap: spacing.sm },
-  toast: {
-    position: 'absolute',
-    left: spacing.lg,
-    right: spacing.lg,
-    zIndex: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.base,
-    paddingVertical: spacing.md,
-    borderRadius: radii.md,
-    backgroundColor: colors.forest,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.12)',
-    ...shadows.md,
-  },
-  toastIcon: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.amberLight,
-  },
-  toastText: {
-    flex: 1,
-    color: colors.white,
-    fontSize: typography.size.bodySmall,
-    lineHeight: typography.lineHeight.bodySmall,
-    fontWeight: typography.weight.semibold,
-    letterSpacing: 0.1,
-  },
-  successBadge: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.sage,
-    borderWidth: 1,
-    borderColor: 'rgba(29,74,57,0.14)',
-    ...shadows.sm,
-  },
-  successRing: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(29,74,57,0.22)',
-  },
-});
+const createStyles = (c: ThemePalette) =>
+  StyleSheet.create({
+    skeleton: { backgroundColor: c.surfaceSubtle },
+    skeletonCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      padding: spacing.md,
+      borderRadius: radii.card,
+      backgroundColor: c.surface,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: c.border,
+    },
+    skeletonCopy: { flex: 1, gap: spacing.sm },
+    toast: {
+      position: 'absolute',
+      left: spacing.lg,
+      right: spacing.lg,
+      zIndex: 20,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      paddingHorizontal: spacing.base,
+      paddingVertical: spacing.md,
+      borderRadius: radii.md,
+      borderWidth: StyleSheet.hairlineWidth,
+      ...shadows.md,
+    },
+    toastIcon: {
+      width: 24,
+      height: 24,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    toastText: {
+      flex: 1,
+      fontSize: typography.size.bodySmall,
+      lineHeight: typography.lineHeight.bodySmall,
+      fontWeight: typography.weight.semibold,
+      letterSpacing: 0.1,
+    },
+    successBadge: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: c.surfaceSubtle,
+      borderWidth: 1,
+      borderColor: c.border,
+      ...shadows.sm,
+    },
+    successRing: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: c.borderStrong,
+    },
+  });

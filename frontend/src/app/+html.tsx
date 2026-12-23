@@ -15,7 +15,7 @@ export default function RootHtml() {
         {headNodes}
         <meta charSet="utf-8" />
         <meta name="description" content="Olondjila — guia de campo das aves de Angola. Identificação por fotografia, fichas com habitat, conservação e fontes citadas." />
-        <meta name="theme-color" content="#0f2e22" />
+        <meta name="theme-color" content="#0b1610" />
       </head>
       <body {...bodyAttributes}>{bodyNodes}</body>
     </html>

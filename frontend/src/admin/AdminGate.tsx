@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, StatePanel } from '../design-system';
+import { Button, StatePanel, dimensions, spacing } from '../design-system';
 import type { AdminAccessState } from './useAdminAccess';
 
 export function AdminGate({
@@ -18,7 +18,11 @@ export function AdminGate({
   if (state === 'loading') {
     return (
       <View style={styles.wrap}>
-        <StatePanel variant="loading" title="A confirmar permissões…" body="A validar a tua conta administrativa." />
+        <StatePanel
+          variant="loading"
+          title="A confirmar permissões…"
+          body="A validar a tua conta administrativa."
+        />
       </View>
     );
   }
@@ -53,5 +57,5 @@ export function AdminGate({
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: 20, paddingTop: 12 },
+  wrap: { paddingHorizontal: dimensions.screenGutter, paddingTop: spacing.md },
 });

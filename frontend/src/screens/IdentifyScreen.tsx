@@ -1,10 +1,9 @@
 /**
- * Tela Identificar — reconstruída com base em `page-reference/identificar_olondjila_atlas.html`.
+ * Ecrã Identificar — captura fotográfica e classificação assistida.
  *
- * Preserva a lógica real de captura (câmera/galeria) e classificação por IA
- * (FastAPI/PyTorch) da implementação existente, aplicando o visual de referência:
- * aviso de rigor, cartão de captura, correspondência sugerida e identificação
- * por características.
+ * Preserva a lógica real de captura (câmara/galeria) e classificação por IA
+ * (FastAPI/PyTorch) e usa os tokens semânticos do tema activo. Sem resultados
+ * simulados: a confiança apresentada é a devolvida pelo modelo.
  */
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
@@ -19,15 +18,22 @@ import {
   type IdentificationResult,
 } from '../services/aiIdentify';
 import { findBirdByName, type Bird } from '../services/birdCatalog';
-
+import { useTextScale } from '../hooks/useTextScale';
+import { dimensions, radii, spacing, typography, type ThemePalette } from '../design-system/tokens';
+import { useThemePalette, useThemedStyles } from '../design-system/useThemedStyles';
 import {
   AtlasScreen,
   AtlasHeader,
   AtlasButton,
   AtlasSpeciesCard,
+  AtlasIconButton,
 } from '../components/atlas';
 
-import { atlasColors } from '../design-system/atlasTokens';
+function formatConfidence(confidence: number | null | undefined): string | null {
+  if (typeof confidence !== 'number' || !Number.isFinite(confidence)) return null;
+  const percent = confidence <= 1 ? confidence * 100 : confidence;
+  return `${Math.round(Math.max(0, Math.min(100, percent)))}% de confiança do modelo`;
+}
 
 export function IdentifyScreen() {
   const cameraPermission = useCameraPermissions();
@@ -41,11 +47,27 @@ export function IdentifyScreen() {
   const [matchShown, setMatchShown] = useState(false);
   const cancelledRef = useRef(false);
   const uploadControllerRef = useRef<AbortController | null>(null);
+  const c = useThemePalette();
+  const { styles } = useThemedStyles(createStyles);
+  const { scaled } = useTextScale();
 
-  const granted = cameraPermission?.[0]?.granted ?? false;
+  const permission = cameraPermission?.[0] ?? null;
+  const granted = permission?.granted ?? false;
+
+  const requestCamera = async () => {
+    setError(null);
+    try {
+      await cameraPermission?.[1]?.();
+    } catch {
+      setError('Não foi possível pedir permissão para a câmara.');
+    }
+  };
 
   const takePhoto = async () => {
-    if (!cameraReady) return;
+    if (!cameraReady) {
+      setError('A câmara ainda está a iniciar. Tenta novamente em instantes.');
+      return;
+    }
     setError(null);
     try {
       const captured = await cameraRef.current?.takePictureAsync();
@@ -60,8 +82,8 @@ export function IdentifyScreen() {
 
   const pickFromGallery = async () => {
     setError(null);
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
+    const galleryPermission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!galleryPermission.granted) {
       setError('Permissão para aceder à galeria não concedida.');
       return;
     }
@@ -105,15 +127,29 @@ export function IdentifyScreen() {
       if (name) bird = await findBirdByName(name);
       setResults(
         normalized.map((item) =>
-          item === first && bird ? { ...item, bird, commonName: bird.name ?? item.commonName } : item,
+          item === first && bird
+            ? { ...item, bird, commonName: bird.name ?? item.commonName }
+            : item,
         ),
       );
-      if (normalized.length === 0) setResultsEmpty(true);
-    } catch (error) {
-      if (cancelledRef.current || (error instanceof Error && error.name === 'AbortError')) {
+      if (normalized.length === 0) {
+        setResultsEmpty(true);
+        setMatchShown(false);
+      } else {
+        setMatchShown(true);
+      }
+    } catch (classificationError) {
+      if (
+        cancelledRef.current ||
+        (classificationError instanceof Error && classificationError.name === 'AbortError')
+      ) {
         setError('Classificação cancelada.');
       } else {
-        setError(error instanceof Error && error.message ? error.message : 'A classificação falhou. Tenta novamente.');
+        setError(
+          classificationError instanceof Error && classificationError.message
+            ? classificationError.message
+            : 'A classificação falhou. Tenta novamente.',
+        );
       }
     } finally {
       setProcessing(false);
@@ -121,75 +157,125 @@ export function IdentifyScreen() {
     }
   };
 
+  const clearPhoto = () => {
+    setPhotoUri(null);
+    setMatchShown(false);
+    setResults(null);
+    setResultsEmpty(false);
+    setError(null);
+  };
+
+  const top = results?.[0] ?? null;
+  const topBird = top?.bird ?? null;
+  const confidenceLabel = formatConfidence(top?.confidence);
+
   return (
-    <AtlasScreen style={styles.screen}>
+    <AtlasScreen>
       <AtlasHeader
         overline="Fotografia · Campo"
         title="Identificar"
         right={
-          <Ionicons name="help-circle-outline" size={20} color={atlasColors.ceruleanSky} />
+          <AtlasIconButton
+            icon="compass-outline"
+            accessibilityLabel="Abrir catálogo de aves"
+            onPress={() => router.push('/explorar')}
+            tone="accent"
+          />
         }
         subtitle="Fotografa a ave ou escolhe uma imagem da galeria. Confirma sempre o resultado na ficha."
       />
 
-      {/* Aviso de rigor */}
-      <View style={styles.notice}>
-        <Ionicons name="checkmark-circle-outline" size={19} color={atlasColors.ceruleanSky} />
-        <Text style={styles.noticeText}>
-          <Text style={styles.noticeStrong}>Educação com rigor: </Text>
-          a classificação é assistida. Confirma a espécie na ficha e consulta as fontes citadas.
-        </Text>
-      </View>
+      <View style={styles.content}>
+        <View style={[styles.notice, { backgroundColor: c.infoSurface, borderColor: c.infoText }]}>
+          <Ionicons name="checkmark-circle-outline" size={20} color={c.infoText} />
+          <Text style={[styles.noticeText, { color: c.ink }, scaled(14, 20)]}>
+            <Text style={styles.noticeStrong}>Educação com rigor: </Text>
+            a classificação é assistida. Confirma a espécie na ficha e consulta as fontes citadas.
+          </Text>
+        </View>
 
-      {/* Captura fotográfica */}
-      <View style={styles.captureSection}>
-        <View style={styles.captureCard}>
+        <View style={[styles.captureCard, { backgroundColor: c.surface, borderColor: c.border }]}>
           {!photoUri ? (
-            <View style={styles.captureEmpty}>
-              <View style={styles.cameraIconWrap}>
-                <Ionicons name="camera" size={30} color={atlasColors.ceruleanSky} />
-              </View>
-              <Text style={styles.captureTitle}>Câmara pronta a usar</Text>
-              <Text style={styles.captureBody}>
-                Autoriza o acesso para fotografar a ave ou escolhe uma foto da galeria.
-              </Text>
-              <View style={styles.captureActions}>
-                <AtlasButton
-                  label={granted ? 'Permitir Câmara' : 'Câmara'}
-                  variant="primary"
-                  onPress={takePhoto}
-                  disabled={!granted || !cameraReady}
-                  leading={<Ionicons name="camera-outline" size={18} color={atlasColors.white} />}
-                  style={styles.flexButton}
+            <>
+              {granted ? (
+                <CameraView
+                  ref={cameraRef}
+                  style={[styles.cameraPreview, { backgroundColor: c.surfaceSubtle }]}
+                  facing="back"
+                  onCameraReady={() => setCameraReady(true)}
                 />
+              ) : (
+                <View style={styles.captureEmpty}>
+                  <View style={[styles.cameraIconWrap, { backgroundColor: c.primary }]}>
+                    <Ionicons name="camera" size={28} color={c.onPrimary} />
+                  </View>
+                  <Text style={[styles.captureTitle, { color: c.ink }, scaled(18, 24)]}>
+                    Câmara pronta a usar
+                  </Text>
+                  <Text style={[styles.captureBody, { color: c.textSecondary }, scaled(14, 20)]}>
+                    Autoriza o acesso para fotografar a ave ou escolhe uma foto da galeria.
+                  </Text>
+                </View>
+              )}
+              <View style={styles.captureActions}>
+                {granted ? (
+                  <AtlasButton
+                    label="Capturar"
+                    variant="primary"
+                    onPress={takePhoto}
+                    disabled={!cameraReady}
+                    leading={<Ionicons name="camera-outline" size={18} color={c.onPrimary} />}
+                    style={styles.flexButton}
+                  />
+                ) : (
+                  <AtlasButton
+                    label={
+                      permission?.status === 'denied' && !permission.canAskAgain
+                        ? 'Abrir definições'
+                        : 'Permitir câmara'
+                    }
+                    variant="primary"
+                    onPress={requestCamera}
+                    leading={<Ionicons name="camera-outline" size={18} color={c.onPrimary} />}
+                    style={styles.flexButton}
+                  />
+                )}
                 <AtlasButton
                   label="Galeria"
                   variant="secondary"
                   onPress={pickFromGallery}
-                  leading={<Ionicons name="image-outline" size={18} color={atlasColors.white} />}
+                  leading={<Ionicons name="image-outline" size={18} color={c.ink} />}
                   style={styles.flexButton}
                 />
               </View>
-            </View>
+              {permission?.status === 'denied' && !permission.canAskAgain ? (
+                <Text style={[styles.errorText, { color: c.danger }, scaled(13, 19)]}>
+                  Acesso à câmara negado — podes rever as permissões nas definições do dispositivo.
+                </Text>
+              ) : null}
+            </>
           ) : (
             <>
-              <Image source={{ uri: photoUri }} style={styles.capturePreview} resizeMode="cover" />
+              <Image
+                source={{ uri: photoUri }}
+                style={[styles.capturePreview, { backgroundColor: c.surfaceSubtle }]}
+                resizeMode="cover"
+              />
               {processing ? (
-                <View style={styles.processingRow}>
-                  <ActivityIndicator color={atlasColors.ceruleanSky} />
-                  <Text style={styles.processingText}>A analisar a imagem…</Text>
+                <View style={[styles.processingRow, { backgroundColor: c.surfaceSubtle }]}>
+                  <ActivityIndicator color={c.accentText} />
+                  <Text style={[styles.processingText, { color: c.textSecondary }, scaled(14, 20)]}>
+                    A analisar a imagem…
+                  </Text>
                 </View>
               ) : null}
               <View style={styles.captureActions}>
                 <AtlasButton
                   label="Limpar"
                   variant="secondary"
-                  onPress={() => {
-                    setPhotoUri(null);
-                    setMatchShown(false);
-                  }}
+                  onPress={clearPhoto}
                   disabled={processing}
-                  leading={<Ionicons name="close-outline" size={18} color={atlasColors.ceruleanSky} />}
+                  leading={<Ionicons name="close-outline" size={18} color={c.ink} />}
                   style={styles.flexButton}
                 />
                 <AtlasButton
@@ -197,241 +283,236 @@ export function IdentifyScreen() {
                   onPress={sendForClassification}
                   disabled={processing}
                   variant="primary"
-                  leading={<Ionicons name="sparkles-outline" size={18} color={atlasColors.white} />}
+                  leading={<Ionicons name="sparkles-outline" size={18} color={c.onPrimary} />}
                   style={styles.flexButton}
                 />
               </View>
-              {!granted && cameraPermission?.[0]?.status === 'denied' ? (
-                <Text style={styles.errorText}>
-                  Acesso à câmara negado — podes rever as permissões nas definições do dispositivo.
-                </Text>
-              ) : null}
-              {error ? <Text style={styles.errorText}>{error}</Text> : null}
             </>
           )}
+          {error ? (
+            <Text style={[styles.errorText, { color: c.danger }, scaled(13, 19)]}>{error}</Text>
+          ) : null}
         </View>
-      </View>
 
-      {/* Correspondência sugerida */}
-      {matchShown && results && results.length > 0 ? (
-        <View style={styles.matchSection}>
-          <View style={styles.matchHead}>
-            <Text style={styles.matchLabel}>Correspondência</Text>
-            <Text style={styles.matchConfidence}>94% provável</Text>
+        {matchShown && top ? (
+          <View style={styles.matchSection}>
+            <View style={styles.matchHead}>
+              <Text style={[styles.matchLabel, { color: c.accentText }, scaled(12, 16)]}>
+                Correspondência sugerida
+              </Text>
+              {confidenceLabel ? (
+                <Text style={[styles.matchConfidence, { color: c.textSecondary }, scaled(12, 16)]}>
+                  {confidenceLabel}
+                </Text>
+              ) : null}
+            </View>
+            <AtlasSpeciesCard
+              imageSource={topBird?.image}
+              imageCredit={topBird?.imageCredit}
+              badge={topBird?.endemic ? 'Endémica' : undefined}
+              name={top.commonName || top.scientificName || 'Espécie identificada'}
+              scientific={top.scientificName || 'Não disponível'}
+              description={topBird?.habitat || 'Correspondência sugerida pelo classificador.'}
+              status={topBird ? 'Confirmar ficha' : 'Sem ficha associada no catálogo'}
+              onPress={() =>
+                topBird ? router.push(`/ficha-ave/${topBird.id}`) : router.push('/explorar')
+              }
+            />
           </View>
-          <AtlasSpeciesCard
-            imageSource={(results[0].bird as any)?.image ?? require('../../assets/turaco.jpg')}
-            imageCredit="Referência da espécie"
-            badge={(results[0].bird as any)?.endemic ? 'Endémica' : undefined}
-            name={results[0].commonName || results[0].scientificName || 'Espécie identificada'}
-            scientific={results[0].scientificName || ''}
-            description={(results[0].bird as any)?.habitat || 'Correspondência sugerida pelo classificador.'}
-            status="Confirmar ficha"
-            onPress={() =>
-              results[0].bird ? router.push(`/ficha-ave/${results[0].bird.id}`) : router.push('/explorar')
-            }
-          />
-        </View>
-      ) : null}
+        ) : null}
 
-      {resultsEmpty ? (
-        <View style={styles.emptyResult}>
-          <Ionicons name="alert-circle-outline" size={19} color={atlasColors.lightError} />
-          <Text style={styles.emptyResultText}>
-            Espécie desconhecida — o classificador não identificou esta imagem.
+        {resultsEmpty ? (
+          <View style={[styles.emptyResult, { backgroundColor: c.dangerSurface }]}>
+            <Ionicons name="alert-circle-outline" size={20} color={c.danger} />
+            <Text style={[styles.emptyResultText, { color: c.danger }, scaled(14, 20)]}>
+              Espécie desconhecida — o classificador não identificou esta imagem.
+            </Text>
+          </View>
+        ) : null}
+
+        <View style={styles.traitsSection}>
+          <Text style={[styles.traitsTitle, { color: c.ink }, scaled(20, 26)]}>
+            Pistas para observar
           </Text>
-        </View>
-      ) : null}
-
-      {/* Identificação por características */}
-      <View style={styles.traitsSection}>
-        <View style={styles.traitsHead}>
-          <Text style={styles.traitsTitle}>Se já a observaste</Text>
-          <Text style={styles.traitsBody}>Afinar a pesquisa por características visíveis.</Text>
-        </View>
-        <View style={styles.traitRow}>
-          <View style={styles.traitIconWrap}>
-            <Ionicons name="color-palette-outline" size={20} color={atlasColors.ceruleanSky} />
+          <Text style={[styles.traitsBody, { color: c.textSecondary }, scaled(14, 20)]}>
+            Nota estas características quando vires uma ave em campo.
+          </Text>
+          <View style={styles.traitRow}>
+            <View style={[styles.traitIconWrap, { backgroundColor: c.surfaceSubtle }]}>
+              <Ionicons name="color-palette-outline" size={20} color={c.accentText} />
+            </View>
+            <View style={styles.traitCopy}>
+              <Text style={[styles.traitTitle, { color: c.ink }, scaled(15, 20)]}>
+                Cor predominante
+              </Text>
+              <Text style={[styles.traitCaption, { color: c.textSecondary }, scaled(13, 18)]}>
+                Cinzento, verde, vermelho, castanho
+              </Text>
+            </View>
           </View>
-          <View style={styles.traitCopy}>
-            <Text style={styles.traitTitle}>Cor predominante</Text>
-            <Text style={styles.traitCaption}>Cinzento, verde, vermelho, castanho</Text>
+          <View style={styles.traitRow}>
+            <View style={[styles.traitIconWrap, { backgroundColor: c.surfaceSubtle }]}>
+              <Ionicons name="location-outline" size={20} color={c.accentText} />
+            </View>
+            <View style={styles.traitCopy}>
+              <Text style={[styles.traitTitle, { color: c.ink }, scaled(15, 20)]}>
+                Local de observação
+              </Text>
+              <Text style={[styles.traitCaption, { color: c.textSecondary }, scaled(13, 18)]}>
+                Floresta, savana, rio ou litoral
+              </Text>
+            </View>
           </View>
-          <Ionicons name="chevron-forward" size={18} color={atlasColors.ceruleanSky} />
-        </View>
-        <View style={styles.traitRow}>
-          <View style={styles.traitIconWrap}>
-            <Ionicons name="location-outline" size={20} color={atlasColors.ceruleanSky} />
-          </View>
-          <View style={styles.traitCopy}>
-            <Text style={styles.traitTitle}>Local de observação</Text>
-            <Text style={styles.traitCaption}>Floresta, savana, rio ou litoral</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={atlasColors.ceruleanSky} />
         </View>
       </View>
     </AtlasScreen>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: atlasColors.galleryIvory },
-  notice: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-    padding: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: atlasColors.ceruleanSky,
-    backgroundColor: atlasColors.lightSurfaceContainerLow,
-    marginHorizontal: 20,
-    marginTop: 8,
-    marginBottom: 12,
-  },
-  noticeText: {
-    flex: 1,
-    fontSize: 12,
-    color: atlasColors.lightOnSurface,
-    lineHeight: 17,
-  },
-  noticeStrong: { fontWeight: '700' },
-  captureSection: { marginHorizontal: 20 },
-  captureCard: {
-    borderRadius: 10,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: atlasColors.lightOutlineVariant,
-    backgroundColor: atlasColors.lightSurfaceContainerLowest,
-    overflow: 'hidden',
-  },
-  captureEmpty: {
-    padding: 20,
-    alignItems: 'center',
-    textAlign: 'center',
-    gap: 8,
-  },
-  cameraIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: atlasColors.ceruleanSky,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  captureTitle: {
-    fontFamily: 'serif',
-    fontSize: 18,
-    fontWeight: '600',
-    color: atlasColors.lightOnSurface,
-  },
-  captureBody: {
-    fontSize: 12,
-    color: atlasColors.lightOnSurfaceVariant,
-    marginTop: 2,
-    lineHeight: 16,
-    maxWidth: 260,
-    textAlign: 'center',
-  },
-  captureActions: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 12,
-  },
-  flexButton: { flex: 1 },
-  capturePreview: { width: '100%', height: 220, backgroundColor: atlasColors.lightSurfaceContainer },
-  processingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 10,
-    backgroundColor: atlasColors.ochreTracked,
-  },
-  processingText: { fontSize: 12, color: atlasColors.lightOnSurfaceVariant, fontWeight: '600' },
-  matchSection: { marginHorizontal: 20, marginBottom: 16 },
-  matchHead: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  matchLabel: {
-    fontFamily: 'monospace',
-    fontSize: 11,
-    color: atlasColors.ceruleanSky,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
-  matchConfidence: {
-    fontFamily: 'monospace',
-    fontSize: 13,
-    color: atlasColors.lightError,
-    fontWeight: '700',
-  },
-  emptyResult: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: 12,
-    borderRadius: 10,
-    backgroundColor: atlasColors.dangerSurface,
-    marginHorizontal: 20,
-    marginTop: 12,
-  },
-  emptyResultText: {
-    flex: 1,
-    fontSize: 12,
-    color: atlasColors.lightError,
-    fontWeight: '600',
-  },
-  traitsSection: { marginHorizontal: 20, marginBottom: 20 },
-  traitsHead: {
-    marginBottom: 10,
-  },
-  traitsTitle: {
-    fontFamily: 'serif',
-    fontSize: 20,
-    fontWeight: '600',
-    color: atlasColors.lightOnSurface,
-  },
-  traitsBody: {
-    fontSize: 12,
-    color: atlasColors.lightOnSurfaceVariant,
-    marginTop: 2,
-  },
-  traitRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 16,
-    borderRadius: 10,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: atlasColors.lightOutlineVariant,
-    backgroundColor: atlasColors.lightSurfaceContainerLowest,
-    marginBottom: 8,
-  },
-  traitIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: atlasColors.lightSurfaceContainerLow,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 10,
-  },
-  traitCopy: { flex: 1, minWidth: 0 },
-  traitTitle: {
-    fontFamily: 'serif',
-    fontSize: 16,
-    fontWeight: '700',
-    color: atlasColors.lightOnSurface,
-  },
-  traitCaption: {
-    fontSize: 12,
-    color: atlasColors.lightOnSurfaceVariant,
-    marginTop: 2,
-    lineHeight: 16,
-  },
-  errorText: { marginTop: 8, fontSize: 12, color: atlasColors.lightError },
-});
+const createStyles = (c: ThemePalette) =>
+  StyleSheet.create({
+    content: {
+      paddingHorizontal: dimensions.screenGutter,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    notice: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.sm,
+      padding: spacing.md,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      marginBottom: spacing.md,
+    },
+    noticeText: {
+      flex: 1,
+      fontFamily: typography.family.ui,
+    },
+    noticeStrong: { fontWeight: typography.weight.bold },
+    captureCard: {
+      borderRadius: radii.lg,
+      borderWidth: StyleSheet.hairlineWidth,
+      overflow: 'hidden',
+    },
+    cameraPreview: {
+      width: '100%',
+      height: 240,
+    },
+    captureEmpty: {
+      padding: spacing.lg,
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    cameraIconWrap: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: spacing.xs,
+    },
+    captureTitle: {
+      fontFamily: typography.family.display,
+      fontWeight: typography.weight.bold,
+      textAlign: 'center',
+    },
+    captureBody: {
+      fontFamily: typography.family.ui,
+      textAlign: 'center',
+      maxWidth: 280,
+    },
+    captureActions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+      padding: spacing.md,
+    },
+    flexButton: { flexGrow: 1, flexBasis: 130 },
+    capturePreview: { width: '100%', height: 240 },
+    processingRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+    },
+    processingText: {
+      fontFamily: typography.family.ui,
+      fontWeight: typography.weight.semibold,
+    },
+    errorText: {
+      paddingHorizontal: spacing.md,
+      paddingBottom: spacing.md,
+      fontFamily: typography.family.ui,
+    },
+    matchSection: { marginTop: spacing.base },
+    matchHead: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.xs,
+      marginBottom: spacing.sm,
+    },
+    matchLabel: {
+      fontFamily: typography.family.ui,
+      fontWeight: typography.weight.bold,
+      textTransform: 'uppercase',
+      letterSpacing: 0.6,
+    },
+    matchConfidence: {
+      fontFamily: typography.family.ui,
+      fontWeight: typography.weight.semibold,
+    },
+    emptyResult: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      padding: spacing.md,
+      borderRadius: radii.md,
+      marginTop: spacing.base,
+    },
+    emptyResultText: {
+      flex: 1,
+      fontFamily: typography.family.ui,
+      fontWeight: typography.weight.semibold,
+    },
+    traitsSection: { marginTop: spacing.base },
+    traitsTitle: {
+      fontFamily: typography.family.display,
+      fontWeight: typography.weight.bold,
+    },
+    traitsBody: {
+      fontFamily: typography.family.ui,
+      marginTop: 2,
+      marginBottom: spacing.sm,
+    },
+    traitRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: spacing.md,
+      borderRadius: radii.md,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: c.border,
+      backgroundColor: c.surface,
+      marginBottom: spacing.sm,
+      gap: spacing.md,
+    },
+    traitIconWrap: {
+      width: 40,
+      height: 40,
+      borderRadius: radii.sm,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    traitCopy: { flex: 1, minWidth: 0 },
+    traitTitle: {
+      fontFamily: typography.family.display,
+      fontWeight: typography.weight.bold,
+    },
+    traitCaption: {
+      fontFamily: typography.family.ui,
+      marginTop: 2,
+    },
+  });

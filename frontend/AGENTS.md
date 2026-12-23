@@ -42,8 +42,9 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Design System — Missão D01
 
-- Fonte oficial dos tokens: `src/design-system/tokens.ts`. Exportar componentes-base por `src/design-system/index.ts`.
+- Fonte oficial dos tokens: `src/design-system/tokens.ts`. Exportar componentes-base por `src/design-system/index.ts`. Ler o tema activo com `useThemePalette()`/`useThemedStyles()` (`src/design-system/useThemedStyles.ts`) e usar os papéis semânticos AA; não introduzir cores claras fixas nos ecrãs.
 - Para botões, campos, pesquisa, cartões informativos, etiquetas, estados e painéis, usar `Button`, `TextField`, `SearchField`, `InfoCard`, `StatusTag`, `StatePanel` e `ModalPanel` em `src/design-system/components.tsx`.
-- Reutilizar `AppFrame`, `MainScroll`, `Hero`, `BrandHeader`, `BottomNav`, `SectionTitle`, `ChipRow`, `BirdThumb`, `BirdTile`, `BirdRow`, `ListRow`, `EmptyState`, `SettingToggle` e `AuthField` exportados de `src/screens.tsx`. Não criar equivalentes noutra pasta.
+- Reutilizar `AtlasScreen`, `AtlasHeader`, `AtlasIconButton`, `AtlasButton`, `AtlasTextField`, `AtlasSearchbar`, `AtlasSpeciesCard`, `AtlasFilterChip`, `AtlasToggleSwitch`, `AtlasListRow`, `AtlasScientificName`, `AtlasEmptyState`, `AtlasInfoBanner`, `AppFrame` e `MainScroll` em `src/components/atlas.tsx`. `src/screens.tsx` é apenas um ponto de reexportação legado. Não criar equivalentes noutra pasta.
+- Respeitar movimento reduzido com `useReducedMotion()` (`src/design-system/useReducedMotion.ts`) e alvos de toque ≥44 px.
 - Implementar interface com componentes nativos React Native/Expo. Não importar código DOM, CSS, Tailwind, GSAP, Motion ou React Bits Web.
 - Consultar `../docs/DESIGN_SYSTEM.md` para tokens, acessibilidade e uso; consultar `../docs/DESIGN_LIBRARY_ADAPTATION.md` antes de adaptar efeitos de bibliotecas Web.

@@ -6,10 +6,12 @@ import {
   ModalPanel,
   StatusTag,
   TextField,
-  colors,
   spacing,
   typography,
+  useThemedStyles,
+  type ThemePalette,
 } from '../design-system';
+import { useTextScale } from '../hooks/useTextScale';
 import {
   AdminServiceError,
   createAdminMedia,
@@ -40,6 +42,8 @@ export function AdminMediaModal({
   const [asset, setAsset] = useState<{ uri: string; fileName: string; mimeType: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { styles } = useThemedStyles(createStyles);
+  const { scaled } = useTextScale();
 
   const reset = () => {
     setKind('image');
@@ -186,7 +190,7 @@ export function AdminMediaModal({
           {asset ? (
             <StatusTag label={asset.fileName} variant="info" />
           ) : (
-            <Text style={styles.helper}>Nenhuma fotografia escolhida.</Text>
+            <Text style={[styles.helper, scaled(12, 17)]}>Nenhuma fotografia escolhida.</Text>
           )}
         </View>
       ) : (
@@ -237,7 +241,7 @@ export function AdminMediaModal({
         onPress={() => setIsPrimary((current) => !current)}
       />
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={[styles.error, scaled(12, 17)]}>{error}</Text> : null}
 
       <Button
         label={saving ? 'A guardar…' : 'Guardar recurso'}
@@ -248,18 +252,19 @@ export function AdminMediaModal({
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.sm },
-  flex1: { flex: 1 },
-  pick: { gap: spacing.sm },
-  helper: {
-    color: colors.textSecondary,
-    fontSize: typography.size.caption,
-    lineHeight: typography.lineHeight.caption,
-  },
-  error: {
-    color: colors.danger,
-    fontSize: typography.size.caption,
-    lineHeight: typography.lineHeight.caption,
-  },
-});
+const createStyles = (c: ThemePalette) =>
+  StyleSheet.create({
+    row: { flexDirection: 'row', gap: spacing.sm },
+    flex1: { flex: 1 },
+    pick: { gap: spacing.sm },
+    helper: {
+      color: c.textSecondary,
+      fontSize: typography.size.caption,
+      lineHeight: typography.lineHeight.caption,
+    },
+    error: {
+      color: c.danger,
+      fontSize: typography.size.caption,
+      lineHeight: typography.lineHeight.caption,
+    },
+  });

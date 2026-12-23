@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors } from '../design-system';
+import { useThemePalette } from '../design-system/useThemedStyles';
 import { VerticalGradient } from './gradients';
 
 /**
@@ -17,7 +17,6 @@ const ART = {
   gull: require('../../image/gaivota-voando-em-forma - Cópia.png'),
   glider: require('../../image/forma-de-passaro-grande-voando - Cópia.png'),
   heron: require('../../image/forma-de-passaro-garca-voando - Cópia.png'),
-  turaco: require('../../assets/turaco.jpg'),
 };
 
 export type NatureVariant = 'home' | 'page' | 'auth' | 'plain';
@@ -31,14 +30,15 @@ export type NatureVariant = 'home' | 'page' | 'auth' | 'plain';
  * para que o conteúdo seja sempre o protagonista.
  */
 export function NatureScene({ variant = 'page' }: { variant?: NatureVariant }) {
+  const c = useThemePalette();
   if (variant === 'plain') return null;
   const quiet = variant === 'auth';
   const density = variant === 'home' ? 1 : 0.82;
 
   return (
     <View pointerEvents="none" style={styles.scene}>
-      {/* Papel em camadas suaves (marfim → superfície → areia subtil). */}
-      <VerticalGradient colors={[colors.surface, colors.background, colors.paperDeep]} steps={14} />
+      {/* Papel em camadas suaves (superfície → fundo → papel profundo). */}
+      <VerticalGradient colors={[c.surface, c.background, c.paperDeep]} steps={14} />
 
       {/* Luz orgânica quente num único canto superior direito. */}
       <View style={styles.sunGlow} />
@@ -52,13 +52,13 @@ export function NatureScene({ variant = 'page' }: { variant?: NatureVariant }) {
         source={ART.branch}
         resizeMode="contain"
         style={[styles.branchTop, { opacity: (quiet ? 0.05 : 0.08) * density }]}
-        tintColor={colors.moss}
+        tintColor={c.moss}
       />
       <Image
         source={ART.branch}
         resizeMode="contain"
         style={[styles.branchBottom, { opacity: (quiet ? 0.04 : 0.07) * density }]}
-        tintColor={colors.moss}
+        tintColor={c.moss}
       />
 
       {/* Folhagem e folhas secas (áurea e dourada), discretas. */}
@@ -66,13 +66,13 @@ export function NatureScene({ variant = 'page' }: { variant?: NatureVariant }) {
         source={ART.foliage}
         resizeMode="contain"
         style={[styles.foliage, { opacity: quiet ? 0.04 : 0.07 }]}
-        tintColor={colors.forestRaised}
+        tintColor={c.forestRaised}
       />
       <Image
         source={ART.dryLeaves}
         resizeMode="contain"
         style={[styles.dryLeaves, { opacity: quiet ? 0.04 : 0.06 }]}
-        tintColor={colors.brass}
+        tintColor={c.brass}
       />
 
       {/* Silhuetas de aves em voo e pousadas, distribuídas com coesão. */}
@@ -80,26 +80,26 @@ export function NatureScene({ variant = 'page' }: { variant?: NatureVariant }) {
         source={ART.perchedSmall}
         resizeMode="contain"
         style={[styles.perched, { opacity: quiet ? 0.05 : 0.08 }]}
-        tintColor={colors.forest}
+        tintColor={c.forest}
       />
       <Image
         source={ART.gull}
         resizeMode="contain"
         style={[styles.flockOne, { opacity: quiet ? 0.04 : 0.07 }]}
-        tintColor={colors.terra}
+        tintColor={c.terra}
       />
       <Image
         source={ART.glider}
         resizeMode="contain"
         style={[styles.flockTwo, { opacity: quiet ? 0.04 : 0.06 }]}
-        tintColor={colors.forestRaised}
+        tintColor={c.forestRaised}
       />
       {variant === 'home' ? (
         <Image
           source={ART.heron}
           resizeMode="contain"
           style={[styles.flockThree, { opacity: 0.06 }]}
-          tintColor={colors.moss}
+          tintColor={c.moss}
         />
       ) : null}
     </View>
@@ -108,24 +108,13 @@ export function NatureScene({ variant = 'page' }: { variant?: NatureVariant }) {
 
 /**
  * Camada de ambiente do cabeçalho: gradiente floresta profundo, luz de latão
- * suave e vegetação em silhueta clara. `photo` acrescenta uma fotografia real
- * da ave nacional a baixa opacidade, sob um véu verde, para dar profundidade
- * de habitat sem competir com o texto.
+ * suave e vegetação em silhueta clara. É uma peça decorativa de marca; não
+ * apresenta fotografias de espécies (essas exigem crédito visível na ficha).
  */
-export function HeroScene({ style, photo = false }: { style?: StyleProp<ViewStyle>; photo?: boolean }) {
+export function HeroScene({ style }: { style?: StyleProp<ViewStyle> }) {
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
       <VerticalGradient colors={['#05150e', '#0a2418', '#123528', '#1a4634']} steps={20} />
-
-      {photo ? (
-        <>
-          <Image source={ART.turaco} resizeMode="cover" style={styles.heroPhoto} />
-          <VerticalGradient
-            colors={['rgba(5,18,13,0.74)', 'rgba(6,22,15,0.42)', 'rgba(5,18,13,0.82)']}
-            steps={16}
-          />
-        </>
-      ) : null}
 
       {/* Sol de latão, num único canto. */}
       <View style={[styles.sun, styles.sunOuter]} />
@@ -149,16 +138,6 @@ export function HeroScene({ style, photo = false }: { style?: StyleProp<ViewStyl
 
 const styles = StyleSheet.create({
   scene: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden' },
-  heroPhoto: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-    opacity: 0.4,
-  },
   branchTop: { position: 'absolute', top: '-3%', right: '-34%', width: '112%', height: '32%', transform: [{ rotate: '9deg' }] },
   branchBottom: { position: 'absolute', bottom: '2%', left: '-36%', width: '112%', height: '32%', transform: [{ rotate: '171deg' }] },
   foliage: { position: 'absolute', top: '40%', left: '-24%', width: '62%', height: '24%', transform: [{ rotate: '-14deg' }] },

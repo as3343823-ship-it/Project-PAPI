@@ -45,6 +45,19 @@ export const colors = {
   brassLight: '#e8c58b',
   forestMist: 'rgba(15,46,34,0.06)',
   glass: 'rgba(255,255,255,0.10)',
+  /** Papéis semânticos: garantem pares de contraste AA nos dois temas. */
+  primary: '#0f2e22',
+  onPrimary: '#fffcf5',
+  accentText: '#7a5620',
+  accentFill: '#7a5620',
+  onAccentFill: '#ffffff',
+  dangerFill: '#8f2f23',
+  onDanger: '#ffffff',
+  successFg: '#29452e',
+  successBg: '#dfe8d1',
+  scrim: 'rgba(5, 18, 12, 0.55)',
+  onImage: '#fbf6ec',
+  overlayStrong: 'rgba(5, 14, 10, 0.72)',
 } as const;
 
 /** Compatibilidade para migração segura dos ecrãs existentes em screens.tsx. */
@@ -168,6 +181,14 @@ export const dimensions = {
   cardImageHeight: 142,
 } as const;
 
+/** Tamanhos de ícone. Todos os ícones interactivos vivem dentro de alvos ≥44 px. */
+export const iconSizes = {
+  sm: 16,
+  md: 20,
+  lg: 24,
+  xl: 32,
+} as const;
+
 export const shadows: Record<'sm' | 'md' | 'lg', ViewStyle> = {
   sm: {
     shadowColor: '#10221a',
@@ -271,7 +292,7 @@ export const darkColors = {
   amber: '#e8c58b',
   amberLight: '#f0ce8e',
   terra: '#c97b55',
-  danger: '#c96b5a',
+  danger: '#e08a7a',
   dangerSurface: '#2c1a18',
   teal: '#6fb0bc',
   infoText: '#8fc9d4',
@@ -279,6 +300,19 @@ export const darkColors = {
   white: '#ffffff',
   brass: '#d4a55a',
   brassLight: '#e8c58b',
+  /** Papéis semânticos no Observatório (escuro). */
+  primary: '#e8c58b',
+  onPrimary: '#0b1610',
+  accentText: '#e8c58b',
+  accentFill: '#e8c58b',
+  onAccentFill: '#0b1610',
+  dangerFill: '#e08a7a',
+  onDanger: '#0b1610',
+  successFg: '#d7eedd',
+  successBg: '#1f3a2b',
+  scrim: 'rgba(4, 12, 8, 0.62)',
+  onImage: '#fbf6ec',
+  overlayStrong: 'rgba(4, 12, 8, 0.78)',
 } as const;
 
 export type ColorScheme = 'light' | 'dark';
@@ -316,13 +350,15 @@ export type TextScaleKey = keyof typeof textScales;
  */
 export function interactionColorsBase(c: ReturnType<typeof themeColors>) {
   return {
-    success: { foreground: '#29452e', background: c.sage },
+    success: { foreground: c.successFg, background: c.successBg },
     warning: { foreground: c.forestDeep, background: c.amberLight },
     danger: { foreground: c.danger, background: c.dangerSurface },
     info: { foreground: c.infoText, background: c.infoSurface },
     neutral: { foreground: c.textSecondary, background: c.surfaceSubtle },
   };
 }
+
+export type ThemePalette = ReturnType<typeof themeColors>;
 
 /** Compatibilidade: cores de interação no tema claro (valor por omissão). */
 export const interactionColors = interactionColorsBase(colors);

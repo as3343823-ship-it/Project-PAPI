@@ -117,7 +117,7 @@ interface ApiBird {
   scientific_source?: string;
   order_name?: string;
   family_name?: string;
-  bird_media?: Array<{
+  bird_media?: {
     kind?: string;
     url?: string;
     title?: string | null;
@@ -126,7 +126,7 @@ interface ApiBird {
     source_url?: string | null;
     mime_type?: string | null;
     is_primary?: boolean;
-  }>;
+  }[];
 }
 
 function apiToBird(data: ApiBird): Bird {

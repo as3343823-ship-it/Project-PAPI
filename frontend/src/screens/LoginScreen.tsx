@@ -1,30 +1,35 @@
 /**
- * Tela de Login — reconstruída com base em `page-reference/entrar_olondjila_atlas.html`.
+ * Ecrã de início de sessão.
  *
- * Preserva a lógica de autenticação existente (email/password + Google via Supabase)
- * e aplica o design visual de referência (paleta cerulean-sky / vermilion-action,
- * Material Symbols, EB Garamond/Lato equivalentes nativos).
+ * Preserva a autenticação existente (email/password + Google via Supabase) e
+ * usa exclusivamente os tokens semânticos do tema activo (claro/escuro).
  */
 import React, { useEffect, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useAppAuth } from '../providers/AppAuthProvider';
 import { AuthServiceError } from '../services/auth';
 import { validateLoginInput } from '../services/authFlow.mjs';
-
+import { radii, spacing, typography, type ThemePalette } from '../design-system/tokens';
+import { useThemePalette, useThemedStyles } from '../design-system/useThemedStyles';
+import { useTextScale } from '../hooks/useTextScale';
 import {
   AtlasScreen,
   AtlasHeader,
   AtlasAuthCard,
   AtlasButton,
   AtlasTextField,
+  AtlasIconButton,
+  AtlasInfoBanner,
 } from '../components/atlas';
-import { atlasColors } from '../design-system/atlasTokens';
 
 export function LoginScreen() {
   const { status, signIn, signInWithGoogle } = useAppAuth();
+  const c = useThemePalette();
+  const { styles } = useThemedStyles(createStyles);
+  const { scaled } = useTextScale();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -70,38 +75,44 @@ export function LoginScreen() {
       await signInWithGoogle();
     } catch (error) {
       setSocialError(
-        error instanceof AuthServiceError ? error.message : 'Não foi possível iniciar sessão com Google. Tenta novamente.',
+        error instanceof AuthServiceError
+          ? error.message
+          : 'Não foi possível iniciar sessão com Google. Tenta novamente.',
       );
     } finally {
       setSubmitting(false);
     }
   };
 
-  return (
-    <AtlasScreen style={styles.screen}>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        <AtlasHeader
-          overline="Caderno de Campo"
-          title="Iniciar Sessão"
-          left={
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Voltar" style={styles.backWrap}>
-              <Ionicons name="arrow-back" size={20} color={atlasColors.ceruleanSky} />
-            </TouchableOpacity>
-          }
-          right={
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Abrir mapa de distribuição" style={styles.iconWrap}>
-              <Ionicons name="map" size={20} color={atlasColors.ceruleanSky} />
-            </TouchableOpacity>
-          }
-          subtitle="Sincronize os seus avistamentos e espécies favoritas entre dispositivos."
-        />
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+  };
 
-        <AtlasAuthCard style={styles.card}>
+  return (
+    <AtlasScreen>
+      <AtlasHeader
+        overline="Caderno de Campo"
+        title="Iniciar Sessão"
+        left={
+          <AtlasIconButton
+            icon="arrow-back"
+            accessibilityLabel="Voltar"
+            onPress={goBack}
+            tone="ghost"
+          />
+        }
+        right={
+          <AtlasIconButton
+            icon="person-add-outline"
+            accessibilityLabel="Criar conta"
+            onPress={() => router.push('/registo')}
+          />
+        }
+        subtitle="Sincronize os seus avistamentos e espécies favoritas entre dispositivos."
+      />
+
+      <View style={styles.body}>
+        <AtlasAuthCard>
           <View style={styles.form}>
             <AtlasTextField
               label="E-mail"
@@ -111,159 +122,195 @@ export function LoginScreen() {
               value={email}
               onChangeText={setEmail}
               error={emailError}
-              leading={<Ionicons name="mail-outline" size={18} color={atlasColors.lightOnSurfaceVariant} />}
+              leading={
+                <Ionicons name="mail-outline" size={18} color={c.textSecondary} />
+              }
             />
-            <View style={styles.passwordField}>
-              <AtlasTextField
-                label="Palavra-passe"
-                placeholder="••••••••"
-                secureTextEntry={!passwordVisible}
-                value={password}
-                onChangeText={setPassword}
-                error={passwordError}
-                leading={<Ionicons name="lock-closed-outline" size={18} color={atlasColors.lightOnSurfaceVariant} />}
-                trailing={
-                  <TouchableOpacity
-                    accessibilityLabel={passwordVisible ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
-                    onPress={() => setPasswordVisible((current) => !current)}
-                    hitSlop={10}
-                    style={styles.toggleWrap}
-                  >
-                    <Ionicons
-                      name={passwordVisible ? 'eye-off-outline' : 'eye-outline'}
-                      size={18}
-                      color={atlasColors.lightOnSurfaceVariant}
-                    />
-                  </TouchableOpacity>
-                }
-              />
-            </View>
+            <AtlasTextField
+              label="Palavra-passe"
+              placeholder="••••••••"
+              secureTextEntry={!passwordVisible}
+              value={password}
+              onChangeText={setPassword}
+              error={passwordError}
+              leading={
+                <Ionicons name="lock-closed-outline" size={18} color={c.textSecondary} />
+              }
+              trailing={
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    passwordVisible ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'
+                  }
+                  onPress={() => setPasswordVisible((current) => !current)}
+                  hitSlop={4}
+                  style={styles.toggleTarget}
+                >
+                  <Ionicons
+                    name={passwordVisible ? 'eye-off-outline' : 'eye-outline'}
+                    size={20}
+                    color={c.textSecondary}
+                  />
+                </Pressable>
+              }
+            />
+
             <View style={styles.formBetween}>
-              <Text style={styles.mutedSmall}>A sessão persiste no dispositivo.</Text>
-              <TouchableOpacity
+              <Text style={[styles.mutedSmall, scaled(13, 18)]}>
+                Sessão guardada neste dispositivo.
+              </Text>
+              <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Esqueceu a palavra-passe"
                 onPress={() => router.push('/recuperar')}
-                style={styles.linkWrap}
+                style={styles.linkTarget}
               >
-                <Text style={styles.linkText}>Esqueceu a palavra-passe?</Text>
-              </TouchableOpacity>
+                <Text style={[styles.linkText, scaled(14, 20)]}>Esqueceu a palavra-passe?</Text>
+              </Pressable>
             </View>
+
             <AtlasButton
               label={submitting ? 'A entrar…' : 'Entrar no Atlas'}
               onPress={submit}
               disabled={submitting}
               variant="primary"
-              trailing={<Ionicons name="arrow-forward" size={18} color={atlasColors.white} />}
+              trailing={<Ionicons name="arrow-forward" size={18} color={c.onPrimary} />}
               style={styles.fullButton}
             />
+
             <View style={styles.dividerRow}>
               <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>OU CONTINUAR COM</Text>
+              <Text style={[styles.dividerText, scaled(12, 16)]}>OU CONTINUAR COM</Text>
               <View style={styles.dividerLine} />
             </View>
-            <View style={styles.socialRow}>
-              <AtlasButton
-                label={submitting ? 'A ligar…' : 'Google'}
-                onPress={submitGoogle}
-                disabled={submitting}
-                variant="secondary"
-                style={styles.socialButton}
-              />
-            </View>
-            {socialError ? <Text style={styles.errorText}>{socialError}</Text> : null}
-            {status === 'unavailable' ? (
-              <Text style={styles.errorText}>
-                A autenticação não está configurada no app. A configurar pelo proprietário.
-              </Text>
+
+            <AtlasButton
+              label={submitting ? 'A ligar…' : 'Google'}
+              onPress={submitGoogle}
+              disabled={submitting}
+              variant="secondary"
+              style={styles.fullButton}
+            />
+
+            {socialError ? (
+              <AtlasInfoBanner tone="danger" style={styles.inlineBanner}>
+                <Text style={[styles.errorText, scaled(13, 19)]}>{socialError}</Text>
+              </AtlasInfoBanner>
             ) : null}
-            <Text style={styles.authFoot}>
-              Ainda não tem conta?{' '}
-              <TouchableOpacity
+            {status === 'unavailable' ? (
+              <AtlasInfoBanner tone="warm" style={styles.inlineBanner}>
+                <Text style={[styles.mutedSmall, scaled(13, 19)]}>
+                  A autenticação não está configurada no app. A configurar pelo proprietário.
+                </Text>
+              </AtlasInfoBanner>
+            ) : null}
+
+            <View style={styles.footRow}>
+              <Text style={[styles.authFoot, scaled(14, 20)]}>Ainda não tem conta?</Text>
+              <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Criar conta"
                 onPress={() => router.push('/registo')}
-                style={styles.linkWrap}
+                style={styles.linkTarget}
               >
-                <Text style={styles.linkBold}>Criar conta</Text>
-              </TouchableOpacity>
-            </Text>
+                <Text style={[styles.linkBold, scaled(14, 20)]}>Criar conta</Text>
+              </Pressable>
+            </View>
           </View>
         </AtlasAuthCard>
 
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>Guia Ornitológico de Angola · Uso livre em campo</Text>
-        </View>
-      </ScrollView>
+        <Text style={[styles.footerText, scaled(13, 19)]}>
+          Guia Ornitológico de Angola · Uso livre em campo
+        </Text>
+      </View>
     </AtlasScreen>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: atlasColors.galleryIvory },
-  scroll: { flex: 1 },
-  scrollContent: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28, alignItems: 'center' },
-  backWrap: { padding: 6 },
-  iconWrap: { padding: 6 },
-  card: {
-    width: '100%',
-    maxWidth: 340,
-    alignSelf: 'center',
-  },
-  form: { gap: 10 },
-  passwordField: { flexDirection: 'row', gap: 6 },
-  toggleWrap: { padding: 4 },
-  formBetween: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  mutedSmall: {
-    fontSize: 12,
-    color: atlasColors.lightOnSurfaceVariant,
-  },
-  linkWrap: { paddingVertical: 2, paddingHorizontal: 2 },
-  linkText: {
-    fontSize: 12,
-    color: atlasColors.ceruleanSky,
-    fontWeight: '700',
-    textDecorationLine: 'underline',
-  },
-  fullButton: { width: '100%', marginTop: 6 },
-  dividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginVertical: 10,
-  },
-  dividerLine: { flex: 1, height: 1, backgroundColor: atlasColors.lightOutlineVariant },
-  dividerText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: atlasColors.lightOnSurfaceVariant,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  socialRow: { gap: 10 },
-  socialButton: { flex: 1 },
-  errorText: { marginTop: 6, fontSize: 12, color: atlasColors.lightError },
-  authFoot: {
-    marginTop: 10,
-    fontSize: 12,
-    color: atlasColors.lightOnSurfaceVariant,
-    textAlign: 'center',
-  },
-  linkBold: {
-    fontSize: 12,
-    color: atlasColors.ceruleanSky,
-    fontWeight: '700',
-    textDecorationLine: 'underline',
-  },
-  footer: { marginTop: 20, paddingBottom: 12 },
-  footerText: {
-    fontSize: 12,
-    color: atlasColors.lightOnSurfaceVariant,
-    textAlign: 'center',
-  },
-});
+const createStyles = (c: ThemePalette) =>
+  StyleSheet.create({
+    body: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.base,
+      paddingBottom: spacing.xxl,
+      alignItems: 'center',
+      gap: spacing.base,
+    },
+    toggleTarget: {
+      minWidth: 44,
+      minHeight: 44,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    form: { gap: spacing.md },
+    formBetween: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.xs,
+    },
+    mutedSmall: {
+      color: c.textSecondary,
+      fontFamily: typography.family.ui,
+      flexShrink: 1,
+    },
+    linkTarget: {
+      minHeight: 44,
+      justifyContent: 'center',
+      paddingHorizontal: spacing.xs,
+    },
+    linkText: {
+      color: c.accentText,
+      fontFamily: typography.family.ui,
+      fontWeight: typography.weight.bold,
+      textDecorationLine: 'underline',
+    },
+    fullButton: { width: '100%' },
+    dividerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      marginVertical: spacing.xs,
+    },
+    dividerLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: c.borderStrong },
+    dividerText: {
+      color: c.textSecondary,
+      fontWeight: typography.weight.bold,
+      textTransform: 'uppercase',
+      letterSpacing: 1,
+    },
+    inlineBanner: {
+      marginHorizontal: 0,
+      marginBottom: 0,
+      padding: spacing.md,
+      borderRadius: radii.md,
+    },
+    errorText: {
+      color: c.danger,
+      fontFamily: typography.family.ui,
+      fontWeight: typography.weight.semibold,
+    },
+    footRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: spacing.xs,
+      columnGap: spacing.xs,
+    },
+    authFoot: {
+      color: c.textSecondary,
+      textAlign: 'center',
+    },
+    linkBold: {
+      color: c.accentText,
+      fontFamily: typography.family.ui,
+      fontWeight: typography.weight.bold,
+      textDecorationLine: 'underline',
+    },
+    footerText: {
+      color: c.textSecondary,
+      textAlign: 'center',
+    },
+  });

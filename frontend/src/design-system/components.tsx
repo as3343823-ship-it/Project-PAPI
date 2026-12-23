@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
-  Pressable,
   Modal,
+  Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -19,6 +20,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import {
   dimensions,
+  iconSizes,
   interactionColorsBase,
   motion,
   radii,
@@ -29,6 +31,7 @@ import {
 } from './tokens';
 import { useReducedMotion } from './useReducedMotion';
 import { useTheme } from '../hooks/useTheme';
+import { useTextScale } from '../hooks/useTextScale';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -82,30 +85,30 @@ export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'quiet' | 'dang
 
 function buttonVariants(c: ReturnType<typeof themeColors>): Record<ButtonVariant, ViewStyle> {
   return {
-    primary: { backgroundColor: c.forest, ...shadows.sm },
-    secondary: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.borderStrong },
-    accent: { backgroundColor: c.amber, ...shadows.sm },
-    quiet: { backgroundColor: 'transparent' },
-    danger: { backgroundColor: c.danger },
+    primary: { backgroundColor: c.primary, borderColor: c.primary },
+    secondary: { backgroundColor: c.surface, borderColor: c.borderStrong },
+    accent: { backgroundColor: c.accentFill, borderColor: c.accentFill },
+    quiet: { backgroundColor: 'transparent', borderColor: 'transparent' },
+    danger: { backgroundColor: c.dangerFill, borderColor: c.dangerFill },
   };
 }
 
 function buttonLabelVariants(c: ReturnType<typeof themeColors>): Record<ButtonVariant, TextStyle> {
   return {
-    primary: { color: c.white },
-    secondary: { color: c.forest },
-    accent: { color: c.forestDeep },
-    quiet: { color: c.forest },
-    danger: { color: c.white },
+    primary: { color: c.onPrimary },
+    secondary: { color: c.ink },
+    accent: { color: c.onAccentFill },
+    quiet: { color: c.accentText },
+    danger: { color: c.onDanger },
   };
 }
 
 function cardTones(c: ReturnType<typeof themeColors>): Record<'default' | 'warm' | 'brand' | 'danger', ViewStyle> {
   return {
-    default: { backgroundColor: c.surface },
-    warm: { backgroundColor: c.surfaceWarm },
-    brand: { backgroundColor: c.forest },
-    danger: { backgroundColor: c.dangerSurface },
+    default: { backgroundColor: c.surface, borderColor: c.border },
+    warm: { backgroundColor: c.surfaceWarm, borderColor: c.border },
+    brand: { backgroundColor: c.primary, borderColor: c.primary },
+    danger: { backgroundColor: c.dangerSurface, borderColor: c.danger },
   };
 }
 
@@ -148,6 +151,7 @@ export function Button({
 }: ButtonProps) {
   const { scheme } = useTheme();
   const c = themeColors(scheme);
+  const { scaled } = useTextScale();
   const variants = buttonVariants(c);
   const labelVariants = buttonLabelVariants(c);
 
@@ -162,7 +166,16 @@ export function Button({
     >
       {leading}
       {label ? (
-        <Text style={[styles.buttonLabel, labelVariants[variant], labelStyle]}>{label}</Text>
+        <Text
+          style={[
+            styles.buttonLabel,
+            labelVariants[variant],
+            scaled(typography.size.bodySmall + 1, typography.lineHeight.bodySmall),
+            labelStyle,
+          ]}
+        >
+          {label}
+        </Text>
       ) : (
         children
       )}
@@ -201,17 +214,22 @@ export function TextField({
 }: TextFieldProps) {
   const { scheme } = useTheme();
   const c = themeColors(scheme);
+  const { scaled } = useTextScale();
   const [focused, setFocused] = useState(false);
   const helper = error || helperText;
 
   return (
     <View style={[styles.field, containerStyle]}>
-      {showLabel ? <Text style={[styles.fieldLabel, { color: c.textSecondary }]}>{label}</Text> : null}
+      {showLabel ? (
+        <Text style={[styles.fieldLabel, { color: c.textSecondary }]}>{label}</Text>
+      ) : null}
       <View
         style={[
           styles.inputWrap,
-          focused && styles.inputFocused,
-          error && styles.inputError,
+          {
+            backgroundColor: focused ? c.surfaceSubtle : c.surface,
+            borderColor: error ? c.danger : focused ? c.accentText : c.borderStrong,
+          },
           fieldStyle,
         ]}
       >
@@ -229,11 +247,21 @@ export function TextField({
             setFocused(false);
             onBlur?.(event);
           }}
-          style={[styles.input, inputStyle]}
+          style={[styles.input, { color: c.ink }, scaled(15, 21), inputStyle]}
         />
         {trailing}
       </View>
-      {helper ? <Text style={error ? styles.errorText : styles.helperText}>{helper}</Text> : null}
+      {helper ? (
+        <Text
+          style={[
+            error ? styles.errorText : styles.helperText,
+            { color: error ? c.danger : c.textSecondary },
+            scaled(12, 17),
+          ]}
+        >
+          {helper}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -255,11 +283,11 @@ export function SearchField({ value, onChangeText, accessibilityLabel, placehold
       onPress={() => onChangeText('')}
       accessibilityRole="button"
       accessibilityLabel="Limpar pesquisa"
-      hitSlop={8}
+      hitSlop={4}
       scaleTo={0.9}
       style={styles.clearButton}
     >
-      <Ionicons name="close-circle" size={19} color={c.textSecondary} />
+      <Ionicons name="close-circle" size={iconSizes.md} color={c.textSecondary} />
     </Tactile>
   ) : null;
 
@@ -272,7 +300,7 @@ export function SearchField({ value, onChangeText, accessibilityLabel, placehold
       onChangeText={onChangeText}
       returnKeyType="search"
       showLabel={false}
-      leading={<Ionicons name="search-outline" size={19} color={c.textSecondary} />}
+      leading={<Ionicons name="search-outline" size={iconSizes.md} color={c.textSecondary} />}
       trailing={trailing}
       containerStyle={style}
       fieldStyle={styles.searchField}
@@ -307,13 +335,14 @@ export function StatusTag({
 }) {
   const { scheme } = useTheme();
   const c = themeColors(scheme);
+  const { scaled } = useTextScale();
   const variants = statusVariants(c);
 
   return (
     <Text
       accessibilityRole="text"
       accessibilityLabel={accessibilityLabel ?? label}
-      style={[styles.statusTag, variants[variant]]}
+      style={[styles.statusTag, variants[variant], scaled(12, 16)]}
     >
       {label}
     </Text>
@@ -333,31 +362,47 @@ export function StatePanel({
 }) {
   const { scheme } = useTheme();
   const c = themeColors(scheme);
+  const { scaled } = useTextScale();
 
   return (
-    <View accessibilityLiveRegion={variant === 'error' ? 'polite' : 'none'} style={styles.statePanel}>
+    <View
+      accessibilityLiveRegion={variant === 'error' ? 'polite' : 'none'}
+      style={[styles.statePanel, { backgroundColor: c.surface, borderColor: c.border }]}
+    >
       {variant === 'loading' ? (
-        <ActivityIndicator color={c.forestRaised} />
+        <ActivityIndicator color={c.accentText} />
       ) : (
-        <View style={[styles.stateIcon, variant === 'error' && styles.stateIconError]}>
+        <View
+          style={[
+            styles.stateIcon,
+            { backgroundColor: variant === 'error' ? c.dangerSurface : c.surfaceSubtle },
+          ]}
+        >
           <Ionicons
             name={variant === 'error' ? 'alert-circle-outline' : 'leaf-outline'}
-            size={24}
-            color={variant === 'error' ? c.danger : c.moss}
+            size={iconSizes.lg}
+            color={variant === 'error' ? c.danger : c.accentText}
           />
         </View>
       )}
-      <Text accessibilityRole="header" style={[styles.stateTitle, { color: c.ink }]}>{title}</Text>
-      {body ? <Text style={[styles.stateBody, { color: c.textSecondary }]}>{body}</Text> : null}
+      <Text
+        accessibilityRole="header"
+        style={[styles.stateTitle, { color: c.ink }, scaled(20, 26)]}
+      >
+        {title}
+      </Text>
+      {body ? (
+        <Text style={[styles.stateBody, { color: c.textSecondary }, scaled(14, 21)]}>{body}</Text>
+      ) : null}
       {action}
     </View>
   );
 }
 
 /**
- * Folha modal com entrada em mola (subida curta) e véu em fade. O fecho é
- * mais rápido que a abertura, como mandam as regras de movimento de
- * superfícies. O botão Android "voltar" e o toque no véu fecham o painel.
+ * Folha modal com entrada curta e véu em fade. O fecho é mais rápido que a
+ * abertura e o movimento é desligado quando o utilizador o pede. O botão
+ * Android "voltar" e o toque no véu fecham o painel.
  */
 export function ModalPanel({
   visible,
@@ -374,9 +419,23 @@ export function ModalPanel({
 }) {
   const { scheme } = useTheme();
   const c = themeColors(scheme);
+  const { scaled } = useTextScale();
   const reduced = useReducedMotion();
   const [progress] = useState(() => new Animated.Value(visible ? 1 : 0));
   const closeLabel = `Fechar ${title}`;
+
+  useEffect(() => {
+    if (!visible || Platform.OS !== 'web') return undefined;
+    const target = globalThis as unknown as {
+      addEventListener?: (type: string, listener: (event: { key?: string }) => void) => void;
+      removeEventListener?: (type: string, listener: (event: { key?: string }) => void) => void;
+    };
+    const onKeyDown = (event: { key?: string }) => {
+      if (event.key === 'Escape') onRequestClose();
+    };
+    target.addEventListener?.('keydown', onKeyDown);
+    return () => target.removeEventListener?.('keydown', onKeyDown);
+  }, [onRequestClose, visible]);
 
   useEffect(() => {
     if (!visible) return;
@@ -387,8 +446,8 @@ export function ModalPanel({
     progress.setValue(0);
     Animated.timing(progress, {
       toValue: 1,
-      duration: motion.duration.standard,
-      easing: motion.easing.out,
+      duration: motion.duration.panel,
+      easing: motion.easing.drawer,
       useNativeDriver: true,
     }).start();
   }, [progress, reduced, visible]);
@@ -410,6 +469,7 @@ export function ModalPanel({
       <Animated.View
         style={[
           styles.modalOverlay,
+          { backgroundColor: c.scrim },
           placement === 'center' && styles.modalCentered,
           { opacity: progress },
         ]}
@@ -424,21 +484,27 @@ export function ModalPanel({
           accessibilityViewIsModal
           style={[
             styles.modalSurface,
+            { backgroundColor: c.paper, borderColor: c.borderStrong },
             placement === 'bottom' ? styles.modalBottom : styles.modalCenter,
             { transform: placement === 'bottom' ? [{ translateY }] : [{ scale }] },
           ]}
         >
-          <View style={styles.modalHandle} />
-          <View style={styles.modalHeader}>
-            <Text accessibilityRole="header" style={[styles.modalTitle, { color: c.ink }]}>{title}</Text>
+          <View style={[styles.modalHandle, { backgroundColor: c.borderStrong }]} />
+          <View style={[styles.modalHeader, { borderBottomColor: c.border }]}>
+            <Text
+              accessibilityRole="header"
+              style={[styles.modalTitle, { color: c.ink }, scaled(21, 27)]}
+            >
+              {title}
+            </Text>
             <Tactile
               accessibilityRole="button"
               accessibilityLabel={closeLabel}
               onPress={onRequestClose}
               scaleTo={0.92}
-              style={styles.modalCloseButton}
+              style={[styles.modalCloseButton, { backgroundColor: c.surfaceSubtle }]}
             >
-              <Ionicons name="close" size={20} color={c.forest} />
+              <Ionicons name="close" size={iconSizes.md} color={c.ink} />
             </Tactile>
           </View>
           <ScrollView
@@ -460,6 +526,7 @@ const styles = StyleSheet.create({
     minHeight: dimensions.controlHeight,
     minWidth: dimensions.minTouchTarget,
     borderRadius: radii.md,
+    borderWidth: 1,
     paddingHorizontal: spacing.base,
     flexDirection: 'row',
     alignItems: 'center',
@@ -468,7 +535,7 @@ const styles = StyleSheet.create({
   },
   buttonLabel: {
     fontFamily: typography.family.ui,
-    fontSize: typography.size.bodySmall,
+    fontSize: typography.size.bodySmall + 1,
     lineHeight: typography.lineHeight.bodySmall,
     fontWeight: typography.weight.bold,
     letterSpacing: 0.1,
@@ -476,10 +543,10 @@ const styles = StyleSheet.create({
   disabled: { opacity: motion.disabledOpacity },
   field: { gap: 6 },
   fieldLabel: {
-    fontSize: typography.size.overline,
-    lineHeight: 14,
+    fontSize: typography.size.caption,
+    lineHeight: 16,
     fontWeight: typography.weight.bold,
-    letterSpacing: typography.tracking.wider,
+    letterSpacing: typography.tracking.wide,
     textTransform: 'uppercase',
   },
   inputWrap: {
@@ -489,28 +556,17 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
     borderRadius: radii.md,
-    backgroundColor: '#12241c',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
   },
-  inputFocused: {
-    borderColor: '#f0ce8e',
-    backgroundColor: '#173026',
-    ...shadows.sm,
-  },
-  inputError: { borderColor: '#f0a090' },
   input: {
     flex: 1,
     minWidth: 0,
-    color: '#eef4ee',
     fontFamily: typography.family.ui,
     fontSize: typography.size.bodySmall,
     paddingVertical: spacing.sm,
   },
   searchField: {
     minHeight: 54,
-    backgroundColor: '#12241c',
-    ...shadows.sm,
   },
   clearButton: {
     width: dimensions.minTouchTarget,
@@ -526,24 +582,23 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: typography.size.caption,
     lineHeight: typography.lineHeight.caption,
+    fontWeight: typography.weight.medium,
   },
   card: {
     padding: spacing.base,
     borderRadius: radii.card,
-    backgroundColor: '#12241c',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.08)',
   },
   statusTag: {
     alignSelf: 'flex-start',
     overflow: 'hidden',
     borderRadius: radii.pill,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    fontSize: 9.5,
-    lineHeight: 13,
-    fontWeight: typography.weight.heavy,
-    letterSpacing: 0.55,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: typography.weight.bold,
+    letterSpacing: 0.5,
     textTransform: 'uppercase',
   },
   statePanel: {
@@ -551,9 +606,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.xl,
     borderRadius: radii.card,
-    backgroundColor: '#12241c',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.08)',
   },
   stateIcon: {
     width: 52,
@@ -561,12 +614,9 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#173026',
     marginBottom: 2,
   },
-  stateIconError: { backgroundColor: '#2c1a18' },
   stateTitle: {
-    color: '#eef4ee',
     textAlign: 'center',
     fontFamily: typography.family.display,
     fontSize: typography.size.heading,
@@ -574,15 +624,14 @@ const styles = StyleSheet.create({
     fontWeight: typography.weight.bold,
   },
   stateBody: {
-    color: '#b9c6ad',
     textAlign: 'center',
+    fontFamily: typography.family.ui,
     fontSize: typography.size.bodySmall,
     lineHeight: typography.lineHeight.bodySmall,
   },
   modalOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(5,20,14,0.58)',
     paddingHorizontal: spacing.md,
     paddingTop: spacing.xl,
     paddingBottom: spacing.md,
@@ -594,9 +643,8 @@ const styles = StyleSheet.create({
     maxHeight: '88%',
     alignSelf: 'center',
     overflow: 'hidden',
-    backgroundColor: '#172a22',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.14)',
+    borderRadius: radii.xl,
     ...shadows.lg,
   },
   modalBottom: {
@@ -610,7 +658,6 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     alignSelf: 'center',
     marginTop: spacing.sm,
-    backgroundColor: 'rgba(255,255,255,0.14)',
   },
   modalHeader: {
     minHeight: 58,
@@ -620,7 +667,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
   },
   modalTitle: {
     flex: 1,
@@ -636,7 +682,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#173026',
   },
   modalScroll: { flexShrink: 1 },
   modalContent: { padding: spacing.lg, gap: spacing.md },
