@@ -1,79 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Animated,
-  Image,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
-import { CameraView, useCameraPermissions } from 'expo-camera';
-import { Link, router } from 'expo-router';
-import * as Linking from 'expo-linking';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { AuthServiceError, isAuthCallbackUrl } from './services/auth';
-import { checkAdminAccess } from './services/admin';
-import {
-  MIN_PASSWORD_LENGTH,
-  isValidEmail,
-  validateRegistrationInput,
-} from './services/authFlow.mjs';
+import { ScrollView } from 'react-native';
 import { useAppAuth } from './providers/AppAuthProvider';
-import { StatusBar } from 'expo-status-bar';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bird, DEFAULT_BIRDS, findBirdByName, loadBirdById, loadBirds } from './services/birdCatalog';
-import {
-  normalizePredictions,
-  uploadImageForClassification,
-  type IdentificationResult,
-} from './services/aiIdentify';
-import {
-  LearningProgressRecord,
-  UserPreferences,
-  UserProfile,
-  addFavorite,
-  fetchFavorites,
-  fetchPreferences,
-  fetchProfile,
-  fetchProgress,
-  removeFavorite,
-  savePreferences,
-  saveProgress,
-} from './services/userData';
-import {
-  Button,
-  InfoCard,
-  ModalPanel,
-  SearchField,
-  StatusTag,
-  TextField,
-  colors,
-  dimensions,
-  motion,
-  radii,
-  shadows,
-  spacing,
-  typography,
-} from './design-system';
-import { VerticalGradient } from './components/gradients';
-import { HeroScene, NatureScene, type NatureVariant } from './components/nature';
-import {
-  Reveal,
-  SkeletonBlock,
-  SkeletonCard,
-  SuccessBadge,
-  Toast,
-  useReducedMotion,
-} from './components/motion';
-import { SpeciesArt, birdPhotoCredit, conservationVariant, resolveBirdPhoto } from './components/species';
-import { FieldGuideText } from './components/FieldGuideText';
-import { parseFieldGuide, capitalizeFirstLetter } from './screens/fieldGuideHelpers';
+import { Bird, DEFAULT_BIRDS, loadBirds } from './services/birdCatalog';
+import { addFavorite, fetchFavorites, removeFavorite } from './services/userData';
 import { AtlasScreen } from './components/atlas';
 
 export { useAppAuth } from './providers/AppAuthProvider';
@@ -106,87 +35,6 @@ export { BirdScreen } from './screens/BirdScreen';
 export { FavoritesScreen } from './screens/FavoritesScreen';
 export { MiniGamesScreen } from './screens/MiniGamesScreen';
 
-type RouteHref =
-  | '/'
-  | '/explorar'
-  | '/identificar'
-  | '/aprender'
-  | '/perfil'
-  | '/favoritos'
-  | '/ficha-ave'
-  | `/ficha-ave/${string}`
-  | '/configuracoes'
-  | '/login'
-  | '/registo'
-  | '/recuperar'
-  | '/redefinir-palavra-passe'
-  | '/auth/callback'
-  | '/admin'
-  | '/jogos';
-
-/**
- * Link navegável com estados de pressão.
- */
-function PressLink({
-  href,
-  style,
-  accessibilityRole = 'link',
-  accessibilityLabel,
-  accessibilityState,
-  children,
-}: {
-  href: RouteHref;
-  style?: React.ComponentProps<typeof Pressable>['style'];
-  accessibilityRole?: 'link' | 'button' | 'tab';
-  accessibilityLabel?: string;
-  accessibilityState?: React.ComponentProps<typeof Pressable>['accessibilityState'];
-  children: React.ReactNode;
-}) {
-  return (
-    <Pressable
-      onPress={() => router.push(href)}
-      style={style}
-      accessibilityRole={accessibilityRole}
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={accessibilityState}
-    >
-      {children}
-    </Pressable>
-  );
-}
-
-const GAME_QUESTIONS_LOCAL = [
-  {
-    question: 'Qual destas aves é endémica de Angola?',
-    options: ['Papagaio-cinzento', 'Turaco de Angola', 'Águia-pesqueira-africana'],
-    answer: 1,
-    fact: 'O Turaco de Angola é uma espécie endémica do país.',
-  },
-  {
-    question: 'Que habitat está associado ao Turaco de Angola?',
-    options: ['Floresta de galeria', 'Deserto aberto', 'Praia arenosa'],
-    answer: 0,
-    fact: 'As florestas de galeria acompanham cursos de água e vales.',
-  },
-  {
-    question: 'Qual é uma boa prática ao observar aves?',
-    options: ['Aproximar-se do ninho', 'Alimentar a ave', 'Manter distância e não perturbar'],
-    answer: 2,
-    fact: 'Observar à distância ajuda a proteger as aves e o seu habitat.',
-  },
-];
-
-const QUIZ_LESSON_ID = 'mini-quiz-campo';
-
-const TURACO_ID =
-  DEFAULT_BIRDS.find((bird) => bird.scientific.toLowerCase().includes('tauraco erythrolophus'))?.id ??
-  DEFAULT_BIRDS[0]?.id ??
-  '';
-const EAGLE_ID =
-  DEFAULT_BIRDS.find((bird) => bird.scientific.toLowerCase().includes('haliaeetus vocifer'))?.id ??
-  DEFAULT_BIRDS[1]?.id ??
-  TURACO_ID;
-
 type AppState = {
   favorites: string[];
   toggleFavorite: (id: string) => void;
@@ -195,33 +43,41 @@ type AppState = {
 const AppContext = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const [favoritesState, setFavoritesState] = useState<{ status: string; ids: string[] }>({
+    status: 'loading',
+    ids: [],
+  });
   const { status } = useAppAuth();
 
   useEffect(() => {
-    if (status === 'signed_in') {
-      fetchFavorites()
-        .then((items) => setFavorites(items.map((item) => item.bird_id)))
-        .catch(() => {
-          // Falha de rede — mantém a lista local vazia.
-        });
-    } else if (status === 'signed_out') {
-      setFavorites([]);
-    }
+    if (status !== 'signed_in') return;
+    let cancelled = false;
+    fetchFavorites()
+      .then((items) => {
+        if (!cancelled) {
+          setFavoritesState({ status: 'signed_in', ids: items.map((item) => item.bird_id) });
+        }
+      })
+      .catch(() => {
+        // Falha de rede — mantém a lista local vazia.
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [status]);
+
+  const favorites = status === 'signed_in' && favoritesState.status === 'signed_in' ? favoritesState.ids : [];
 
   const toggleFavorite = useCallback(
     (id: string) => {
-      setFavorites((current) => {
-        const wasFavorite = current.includes(id);
-        const next = wasFavorite ? current.filter((item) => item !== id) : [...current, id];
-        if (status === 'signed_in') {
-          void (wasFavorite ? removeFavorite(id) : addFavorite(id));
-        }
-        return next;
-      });
+      const wasFavorite = favorites.includes(id);
+      const next = wasFavorite ? favorites.filter((item) => item !== id) : [...favorites, id];
+      setFavoritesState({ status: 'signed_in', ids: next });
+      if (status === 'signed_in') {
+        void (wasFavorite ? removeFavorite(id) : addFavorite(id));
+      }
     },
-    [status],
+    [favorites, status],
   );
 
   const value = useMemo(
@@ -265,55 +121,65 @@ export function useCatalogBirds(): {
     controllerRef.current = null;
   }, []);
 
-  const load = useCallback((targetPage: number, append: boolean): Promise<void> => {
-    if (!append) {
-      setApiStatus('fetching');
-      setOfflineMessage(null);
-    }
-    abortLoad();
-    const controller = new AbortController();
-    controllerRef.current = controller;
-    const timeout = setTimeout(() => controller.abort(), CATALOG_TIMEOUT_MS);
+  const runLoad = useCallback(
+    (targetPage: number, append: boolean): Promise<void> => {
+      abortLoad();
+      const controller = new AbortController();
+      controllerRef.current = controller;
+      const timeout = setTimeout(() => controller.abort(), CATALOG_TIMEOUT_MS);
 
-    return loadBirds({ page: targetPage, pageSize: 20, signal: controller.signal })
-      .then((result) => {
-        if (controller.signal.aborted) return;
-        clearTimeout(timeout);
-        setBirds((current) => (append ? [...current, ...result.items] : result.items));
-        setTotal(result.total);
-        setSource('api');
-        setApiStatus('ok');
-        if (!append) setPage(2);
-      })
-      .catch((error) => {
-        if (controller.signal.aborted || error.name === 'AbortError') {
+      return loadBirds({ page: targetPage, pageSize: 20, signal: controller.signal })
+        .then((result) => {
+          if (controller.signal.aborted) return;
+          clearTimeout(timeout);
+          setBirds((current) => (append ? [...current, ...result.items] : result.items));
+          setTotal(result.total);
+          setSource('api');
+          setApiStatus('ok');
+          if (!append) setPage(2);
+        })
+        .catch((error) => {
+          if (controller.signal.aborted || error.name === 'AbortError') {
+            if (!append) {
+              setApiStatus('failed');
+              setOfflineMessage(
+                'O catálogo online não respondeu a tempo. Está a ver o catálogo de demonstração local.',
+              );
+            }
+            return;
+          }
           if (!append) {
             setApiStatus('failed');
-            setOfflineMessage(
-              'O catálogo online não respondeu a tempo. Está a ver o catálogo de demonstração local.',
-            );
+            setOfflineMessage('Não foi possível atualizar o catálogo online.');
           }
-          return;
-        }
-        if (!append) {
-          setApiStatus('failed');
-          setOfflineMessage('Não foi possível atualizar o catálogo online.');
-        }
-      })
-      .finally(() => {
-        if (controller.signal.aborted) return;
-        if (!append) setLoading(false);
-        controllerRef.current = null;
-        clearTimeout(timeout);
-      });
-  }, [setBirds, setTotal, setSource, setApiStatus, setOfflineMessage, setPage, setLoading, abortLoad]);
+        })
+        .finally(() => {
+          if (controller.signal.aborted) return;
+          if (!append) setLoading(false);
+          controllerRef.current = null;
+          clearTimeout(timeout);
+        });
+    },
+    [abortLoad],
+  );
+
+  const load = useCallback(
+    (targetPage: number, append: boolean): Promise<void> => {
+      if (!append) {
+        setApiStatus('fetching');
+        setOfflineMessage(null);
+      }
+      return runLoad(targetPage, append);
+    },
+    [runLoad],
+  );
 
   useEffect(() => {
-    void load(1, false);
+    void runLoad(1, false);
     return () => {
       abortLoad();
     };
-  }, [load, abortLoad]);
+  }, [runLoad, abortLoad]);
 
   const loadMore = () => {
     if (loadingMore) return;
@@ -328,10 +194,6 @@ export function useCatalogBirds(): {
   };
 
   return { birds, loading, total, source, apiStatus, offlineMessage, loadMore, loadingMore, refresh };
-}
-
-function normalizeSearchText(value: string) {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
 export function AppFrame({
@@ -363,5 +225,3 @@ export function MainScroll({
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({});
