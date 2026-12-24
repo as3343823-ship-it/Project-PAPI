@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
+  Image,
+  Platform,
   StyleSheet,
   Text,
   View,
@@ -16,6 +18,8 @@ import {
 } from '../design-system';
 import { splitGlossaryTerms, type GlossaryEntry } from '../content/glossary';
 import { useTextScale } from '../hooks/useTextScale';
+import type { SheetReference } from '../content/birdSheetMedia';
+import { PhotoAttribution } from './BirdPhotoGallery';
 
 type FieldGuideTextProps = {
   text: string;
@@ -81,8 +85,95 @@ export function FieldGuideText({ text, style, termStyle }: FieldGuideTextProps) 
   );
 }
 
+/** Only curatorial matches with an attributed photo are styled as blue references. */
+export function FieldGuidePhotoText({ text, references, style }: {
+  text: string;
+  references: SheetReference[];
+  style?: StyleProp<TextStyle>;
+}) {
+  const { styles } = useThemedStyles(createStyles);
+  const { scaled } = useTextScale();
+  const [active, setActive] = useState<{ term: string; photo: SheetReference } | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const hoverPoint = useRef<{ x: number; y: number } | null>(null);
+  const matches = useMemo(() => {
+    const entries = references.flatMap((photo) => photo.terms.map((term) => [term.toLowerCase(), photo] as const));
+    if (!entries.length) return [];
+    const byTerm = new Map(entries);
+    const pattern = [...byTerm.keys()].sort((a, b) => b.length - a.length)
+      .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    return Array.from(text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:${pattern})(?![\\p{L}\\p{N}])`, 'giu')))
+      .map((match) => ({ start: match.index, term: match[0], photo: byTerm.get(match[0].toLowerCase())! }));
+  }, [references, text]);
+  if (!matches.length) return <Text style={style}>{text}</Text>;
+
+  return (
+    <>
+      <Text style={style}>
+        {matches.map(({ start, term, photo }, index) => {
+          const previous = matches[index - 1];
+          const open = () => setActive({ term, photo });
+          const webEvents = Platform.OS === 'web' ? {
+            tabIndex: 0,
+            onMouseMove: (event: { clientX: number; clientY: number }) => {
+              if (active || !globalThis.matchMedia?.('(hover: hover)').matches) return;
+              const last = hoverPoint.current;
+              if (last?.x === event.clientX && last.y === event.clientY) return;
+              hoverPoint.current = { x: event.clientX, y: event.clientY };
+              open();
+            },
+            onKeyDown: (event: { key: string; preventDefault: () => void }) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              open();
+            },
+          } : {};
+          return (
+            <React.Fragment key={start}>
+              {text.slice(previous ? previous.start + previous.term.length : 0, start)}
+              <Text {...webEvents} accessibilityRole="button" accessibilityHint="Abre a fotografia de referência" onPress={open} style={styles.photoTerm}>{term}</Text>
+            </React.Fragment>
+          );
+        })}
+        {text.slice(matches[matches.length - 1].start + matches[matches.length - 1].term.length)}
+      </Text>
+      <ModalPanel visible={active !== null} title={active?.term ?? 'Fotografia'} placement="center" onRequestClose={() => setActive(null)}>
+        {active ? (
+          <>
+            {failed === active.photo.sourceUrl ? (
+              <Text style={[styles.noteText, scaled(14, 21)]}>Fotografia não disponível</Text>
+            ) : (
+              <View style={styles.referenceFrame}>
+                <Image source={active.photo.source} accessibilityLabel={active.photo.caption} resizeMode="contain"
+                  style={styles.referenceImage} onError={() => setFailed(active.photo.sourceUrl)} />
+              </View>
+            )}
+            <Text style={[styles.definition, scaled(14, 21)]}>{active.photo.caption}</Text>
+            <PhotoAttribution photo={active.photo} />
+          </>
+        ) : null}
+      </ModalPanel>
+    </>
+  );
+}
+
 const createStyles = (c: ThemePalette) =>
   StyleSheet.create({
+    photoTerm: {
+      color: c.linkText,
+      textDecorationColor: c.linkText,
+      textDecorationLine: 'underline',
+      textDecorationStyle: 'solid',
+      fontWeight: typography.weight.semibold,
+    },
+    referenceFrame: {
+      width: '100%',
+      height: 240,
+      borderRadius: radii.md,
+      overflow: 'hidden',
+      backgroundColor: c.surfaceSubtle,
+    },
+    referenceImage: { width: '100%', height: '100%' },
     term: {
       color: c.accentText,
       textDecorationLine: 'underline',

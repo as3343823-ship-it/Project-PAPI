@@ -1,731 +1,167 @@
-/**
- * Ecrã Ficha de ave — guia de espécie.
- *
- * Preserva a lógica de ficha de espécie (catálogo, favoritos, guia de campo,
- * canto) e usa os tokens semânticos do tema activo. O áudio usa `expo-audio`
- * (o antigo `expo-av` foi substituído). Quando não há fotografia ou dado na
- * fonte, a ficha di-lo em vez de o inventar.
- */
 import React, { useEffect, useState } from 'react';
-import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 
 import { useAppState } from '../state/AppContext';
 import { loadBirdById, DEFAULT_BIRDS, type Bird } from '../services/birdCatalog';
-import { birdPhotoCredit, parseFieldGuide, capitalizeFirstLetter } from './fieldGuideHelpers';
+import { parseFieldGuide } from './fieldGuideHelpers';
 import { useTextScale } from '../hooks/useTextScale';
-import {
-  dimensions,
-  iconSizes,
-  radii,
-  spacing,
-  typography,
-  type ThemePalette,
-} from '../design-system/tokens';
-import { useThemePalette, useThemedStyles } from '../design-system/useThemedStyles';
-import {
-  AtlasScreen,
-  AtlasHeader,
-  AtlasButton,
-  AtlasIconButton,
-  AtlasEmptyState,
-  AtlasLoading,
-} from '../components/atlas';
+import { spacing, typography, type ThemePalette } from '../design-system/tokens';
+import { useThemedStyles } from '../design-system/useThemedStyles';
+import { AtlasScreen, AtlasHeader, AtlasButton, AtlasIconButton, AtlasEmptyState, AtlasLoading } from '../components/atlas';
+import { BirdPhotoGallery } from '../components/BirdPhotoGallery';
+import { FieldGuidePhotoText } from '../components/FieldGuideText';
+import { sheetPhotos, sheetRecording, sheetReferences, type SheetReference } from '../content/birdSheetMedia';
+
+const MISSING = 'Não disponível';
 
 export function BirdScreen({ birdId }: { birdId?: string }) {
   return <BirdScreenInner key={birdId ?? 'default'} birdId={birdId} />;
 }
 
 function BirdScreenInner({ birdId }: { birdId?: string }) {
-  const { favorites, toggleFavorite } = useAppState();
-  const [bird, setBird] = useState<Bird | null>(null);
-  const [loadState, setLoadState] = useState<'loading' | 'success' | 'not_found' | 'error'>(() =>
-    (birdId ?? DEFAULT_BIRDS[0]?.id) ? 'loading' : 'not_found',
-  );
-  const [toast, setToast] = useState<string | null>(null);
-  const c = useThemePalette();
-  const { styles } = useThemedStyles(createStyles);
-  const { scaled } = useTextScale();
+  const target = birdId === 'turaco'
+    ? DEFAULT_BIRDS.find((bird) => bird.scientific === 'Tauraco erythrolophus')?.id
+    : birdId ?? DEFAULT_BIRDS[0]?.id;
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<{ attempt: number; bird: Bird | null; error?: boolean }>();
 
   useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 2400);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
-  const applyResolved = (resolved: Bird | null) => {
-    if (resolved) {
-      setBird(resolved);
-      setLoadState('success');
-    } else {
-      setLoadState('not_found');
-    }
-  };
-
-  useEffect(() => {
-    let cancelled = false;
-    const targetId = birdId ?? DEFAULT_BIRDS[0]?.id;
-    if (!targetId) return;
-    loadBirdById(targetId)
-      .then((resolved) => {
-        if (!cancelled) applyResolved(resolved);
-      })
-      .catch(() => {
-        if (!cancelled) setLoadState('error');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [birdId]);
-
-  const retry = () => {
-    const targetId = birdId ?? DEFAULT_BIRDS[0]?.id;
-    if (!targetId) {
-      setLoadState('not_found');
-      return;
-    }
-    setLoadState('loading');
-    setBird(null);
-    loadBirdById(targetId)
-      .then((resolved) => applyResolved(resolved))
-      .catch(() => setLoadState('error'));
-  };
-
-  if (loadState === 'loading') {
-    return (
-      <AtlasScreen>
-        <AtlasHeader overline="A carregar" title="A carregar ficha" />
-        <AtlasLoading message="A carregar ficha…" />
-      </AtlasScreen>
+    if (!target) return;
+    let active = true;
+    loadBirdById(target).then(
+      (bird) => { if (active) setResult({ attempt, bird }); },
+      () => { if (active) setResult({ attempt, bird: null, error: true }); },
     );
-  }
+    return () => { active = false; };
+  }, [target, attempt]);
 
-  if (!bird) {
-    if (loadState === 'error') {
-      return (
-        <AtlasScreen>
-          <AtlasHeader overline="Erro" title="Erro" />
-          <AtlasEmptyState
-            icon="cloud-offline-outline"
-            title="Não foi possível carregar a ficha"
-            body="Sem conexão ou o catálogo não está disponível agora."
-            action={
-              <AtlasButton label="Tentar de novo" onPress={retry} variant="primary" style={styles.fullButton} />
-            }
-          />
-        </AtlasScreen>
-      );
-    }
+  if (target && result?.attempt !== attempt) {
+    return <AtlasScreen><AtlasLoading message="A carregar ficha…" /></AtlasScreen>;
+  }
+  if (!result?.bird) {
+    const failed = result?.error;
     return (
       <AtlasScreen>
-        <AtlasHeader overline="Não encontrado" title="Ficha não encontrada" />
         <AtlasEmptyState
-          icon="help-circle-outline"
-          title="Ficha não encontrada"
-          body="Não há registo desta ave nesta ficha."
-          action={
-            <AtlasButton
-              label="Voltar ao catálogo"
-              onPress={() => router.push('/')}
-              variant="secondary"
-              style={styles.fullButton}
-            />
-          }
+          icon={failed ? 'cloud-offline-outline' : 'help-circle-outline'}
+          title={failed ? 'Não foi possível carregar a ficha' : 'Ficha não encontrada'}
+          body={failed ? 'Verifique a ligação e tente novamente.' : 'Não há registo desta ave no catálogo.'}
+          action={<AtlasButton label={failed ? 'Tentar novamente' : 'Voltar ao catálogo'}
+            onPress={() => failed ? setAttempt((value) => value + 1) : router.replace('/explorar')} />}
         />
       </AtlasScreen>
     );
   }
+  return <BirdSheet bird={result.bird} />;
+}
 
-  const resolvedBird = bird;
-  const saved = favorites.includes(resolvedBird.id);
-  const guide = parseFieldGuide(resolvedBird.habitatNotes, resolvedBird.dietNotes);
-  const credit = birdPhotoCredit(resolvedBird);
-  const conservation = resolvedBird.conservationStatus;
-  const facts = [
-    { label: 'Conservação', value: conservation || 'Não registado' },
-    { label: 'Raridade', value: resolvedBird.rarity || 'Não registada' },
-    { label: 'Habitat', value: resolvedBird.habitat },
-    { label: 'Endemismo', value: resolvedBird.endemic ? 'Endémica de Angola' : 'Não endémica' },
-  ].filter((fact) => Boolean(fact.value));
-
-  const summary = [
-    resolvedBird.endemic ? 'Espécie endémica de Angola.' : '',
-    resolvedBird.habitat ? `Habitat registado: ${resolvedBird.habitat}.` : '',
-    conservation
-      ? `Estatuto de conservação: ${conservation}.`
-      : 'Estatuto de conservação não registado.',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  const onToggleFavorite = () => {
-    toggleFavorite(resolvedBird.id);
-    setToast(saved ? 'Removida das favoritas' : 'Guardada nas favoritas');
-  };
-
-  const narrative = [
-    guide.identification,
-    guide.similarities,
-    guide.habits,
-    guide.voice,
-    guide.diet,
-    guide.reproduction,
-    guide.status,
-    guide.notes,
-    ...guide.paragraphs,
-  ].filter((value): value is string => Boolean(value && value.trim()));
+function BirdSheet({ bird }: { bird: Bird }) {
+  const { favorites, toggleFavorite } = useAppState();
+  const { styles } = useThemedStyles(createStyles);
+  const { scaled } = useTextScale();
+  const saved = favorites.includes(bird.id);
+  const guide = parseFieldGuide(bird.habitatNotes, bird.dietNotes);
+  const sourced = Boolean(bird.scientificSource?.trim());
+  const habitat = sourced && bird.habitat !== 'Hábitat não registado' ? bird.habitat : MISSING;
+  const habitatRefs = sourced ? sheetReferences(bird, 'habitat') : [];
+  const dietRefs = sourced ? sheetReferences(bird, 'diet') : [];
+  const recording = sheetRecording(bird);
+  const reading = [guide.notes, ...guide.paragraphs].filter(Boolean);
 
   return (
-    <AtlasScreen
-      overlay={
-        toast ? (
-          <View pointerEvents="none" style={styles.toastWrap}>
-            <View style={[styles.toast, { backgroundColor: c.overlayStrong }]}>
-              <Text style={[styles.toastText, { color: c.onImage }, scaled(14, 20)]}>{toast}</Text>
-            </View>
-          </View>
-        ) : undefined
-      }
-    >
+    <AtlasScreen scroll={false}>
       <AtlasHeader
         overline="Guia de espécie"
-        title={resolvedBird.name}
-        left={
-          <AtlasIconButton
-            icon="arrow-back"
-            accessibilityLabel="Voltar"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/explorar'))}
-            tone="ghost"
-          />
-        }
-        right={
-          <AtlasIconButton
-            icon={saved ? 'heart' : 'heart-outline'}
-            accessibilityLabel={saved ? 'Remover dos favoritos' : 'Guardar nos favoritos'}
-            onPress={onToggleFavorite}
-            tone="accent"
-          />
-        }
-        subtitle={resolvedBird.scientific}
-        subtitleItalic
+        title={bird.name}
+        subtitle={sourced ? bird.scientific : MISSING}
+        subtitleItalic={sourced && bird.scientific !== MISSING}
+        left={<AtlasIconButton icon="arrow-back" accessibilityLabel="Voltar" tone="ghost"
+          onPress={() => router.canGoBack() ? router.back() : router.replace('/explorar')} />}
+        right={<AtlasIconButton icon={saved ? 'heart' : 'heart-outline'} tone="accent"
+          accessibilityLabel={saved ? 'Remover dos favoritos' : 'Guardar nos favoritos'}
+          onPress={() => toggleFavorite(bird.id)} />}
       />
-
-      <View style={styles.heroFull}>
-        {resolvedBird.image ? (
-          <Image source={resolvedBird.image} style={styles.heroFullImage} resizeMode="cover" />
-        ) : (
-          <View style={[styles.heroPlaceholder, { backgroundColor: c.surfaceSubtle }]}>
-            <Ionicons name="leaf-outline" size={iconSizes.xl} color={c.accentText} />
-          </View>
-        )}
-        <View style={[styles.heroFullScrim, { backgroundColor: c.scrim }]} />
-        <View style={styles.heroFullCopy}>
-          {resolvedBird.endemic ? (
-            <View style={[styles.heroFullBadge, { backgroundColor: c.overlayStrong }]}>
-              <Text style={[styles.heroFullBadgeText, { color: c.onImage }, scaled(11, 15)]}>
-                Endémica de Angola
-              </Text>
-            </View>
+      <View testID="bird-split" style={styles.split}>
+        <BirdPhotoGallery name={bird.name} photos={sheetPhotos(bird)} />
+        <ScrollView testID="bird-info-pane" style={styles.information} contentContainerStyle={styles.reading}
+          keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="never">
+          <Topic title="Habitat" text={habitat} references={habitatRefs} />
+          <Topic title="Alimentação" text={sourced ? guide.diet || MISSING : MISSING} references={dietRefs} />
+          <Topic title="Identificação" text={guide.identification} />
+          <Topic title="Espécies semelhantes" text={guide.similarities} />
+          <Topic title="Distribuição" text={sourced ? bird.distribution || MISSING : MISSING} />
+          <Topic title="Raridade" text={sourced ? bird.rarity || guide.status || MISSING : MISSING} />
+          <Topic title="Conservação" text={sourced ? bird.conservationStatus || MISSING : MISSING} />
+          {sourced && bird.endemic ? <Topic title="Endemismo" text="Endémica de Angola" /> : null}
+          <Topic title="Taxonomia" text={[bird.orderName, bird.familyName].filter(Boolean).join(' · ')} />
+          <Topic title="Comportamento" text={guide.habits} />
+          <Topic title="Canto" text={guide.voice || MISSING}>
+            {recording ? <SongButton recording={recording} /> : null}
+          </Topic>
+          <Topic title="Reprodução" text={guide.reproduction} />
+          {reading.length ? (
+            <Topic title="Leitura de campo">
+              {reading.map((paragraph, i) => <Text key={i} style={[styles.body, scaled(14, 21)]}>{paragraph}</Text>)}
+            </Topic>
           ) : null}
-          <Text style={[styles.heroFullName, { color: c.onImage }, scaled(32, 38)]} numberOfLines={3}>
-            {resolvedBird.name}
-          </Text>
-          <Text style={[styles.heroFullScientific, { color: c.onImage }, scaled(13, 18)]}>
-            {resolvedBird.scientific}
-          </Text>
-          {resolvedBird.imageCredit ? (
-            <Text style={[styles.heroCredit, { color: c.onImage }]} numberOfLines={2}>
-              {resolvedBird.imageCredit}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-
-      <View style={styles.body}>
-        <View style={[styles.summaryCard, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <Text style={[styles.summaryLabel, { color: c.accentText }, scaled(12, 16)]}>
-            Em resumo
-          </Text>
-          <Text style={[styles.summaryText, { color: c.ink }, scaled(14, 21)]}>{summary}</Text>
-          <SongButton key={resolvedBird.id} url={resolvedBird.audioUrl} />
-        </View>
-
-        {facts.length > 0 ? (
-          <View style={[styles.factGrid, { borderColor: c.border, backgroundColor: c.surface }]}>
-            {facts.map((fact) => (
-              <View key={fact.label} style={[styles.fact, { borderBottomColor: c.border }]}>
-                <Text style={[styles.factLabel, { color: c.textSecondary }, scaled(13, 18)]}>
-                  {fact.label}
-                </Text>
-                <Text style={[styles.factValue, { color: c.ink }, scaled(14, 20)]}>
-                  {fact.value}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
-
-        {resolvedBird.distribution ? (
-          <DetailSection label="Distribuição" icon="map-outline">
-            <Text style={[styles.detailText, { color: c.ink }, scaled(14, 21)]}>
-              {resolvedBird.distribution}
-            </Text>
-          </DetailSection>
-        ) : null}
-
-        {resolvedBird.orderName || resolvedBird.familyName ? (
-          <DetailSection label="Taxonomia" icon="git-branch-outline">
-            <Text style={[styles.detailText, { color: c.ink }, scaled(14, 21)]}>
-              {[resolvedBird.orderName, resolvedBird.familyName].filter(Boolean).join(' · ')}
-            </Text>
-          </DetailSection>
-        ) : null}
-
-        {guide.identification || guide.similarities ? (
-          <DetailSection label="Identificação" icon="eye-outline">
-            {guide.identification ? (
-              <Text style={[styles.detailText, { color: c.ink }, scaled(14, 21)]}>
-                {guide.identification}
-              </Text>
-            ) : null}
-            {guide.similarities ? (
-              <>
-                <Text style={[styles.detailSubLabel, { color: c.textSecondary }, scaled(12, 16)]}>
-                  Espécies semelhantes
-                </Text>
-                <Text style={[styles.detailText, { color: c.ink }, scaled(14, 21)]}>
-                  {guide.similarities}
-                </Text>
-              </>
-            ) : null}
-          </DetailSection>
-        ) : null}
-
-        {resolvedBird.habitat || guide.habits ? (
-          <DetailSection label="Habitat e comportamento" icon="leaf-outline">
-            {resolvedBird.habitat ? (
-              <Text style={[styles.detailText, { color: c.ink }, scaled(14, 21)]}>
-                {resolvedBird.habitat}
-              </Text>
-            ) : null}
-            {guide.habits ? (
-              <Text style={[styles.detailText, { color: c.ink }, scaled(14, 21)]}>{guide.habits}</Text>
-            ) : null}
-          </DetailSection>
-        ) : null}
-
-        {guide.diet ? (
-          <DetailSection label="Alimentação" icon="nutrition-outline">
-            <Text style={[styles.detailText, { color: c.ink }, scaled(14, 21)]}>{guide.diet}</Text>
-          </DetailSection>
-        ) : null}
-
-        {guide.voice ? (
-          <DetailSection label="Canto" icon="musical-notes-outline">
-            <Text style={[styles.detailText, { color: c.ink }, scaled(14, 21)]}>{guide.voice}</Text>
-          </DetailSection>
-        ) : null}
-
-        {guide.reproduction ? (
-          <DetailSection label="Reprodução" icon="egg-outline">
-            <Text style={[styles.detailText, { color: c.ink }, scaled(14, 21)]}>
-              {guide.reproduction}
-            </Text>
-          </DetailSection>
-        ) : null}
-
-        {conservation || guide.status || resolvedBird.endemic ? (
-          <DetailSection label="Conservação" icon="shield-checkmark-outline">
-            <View style={styles.conservationRow}>
-              {conservation ? <StatusChip label={conservation} /> : null}
-              {resolvedBird.endemic ? <StatusChip label="Endémica de Angola" /> : null}
-            </View>
-            {guide.status ? (
-              <>
-                <Text style={[styles.detailSubLabel, { color: c.textSecondary }, scaled(12, 16)]}>
-                  Estatuto no guia
-                </Text>
-                <Text style={[styles.detailText, { color: c.ink }, scaled(14, 21)]}>
-                  {guide.status}
-                </Text>
-                <Text style={[styles.detailNote, { color: c.textSecondary }, scaled(12, 18)]}>
-                  Avaliação de abundância do guia de campo; não substitui o estatuto de conservação da IUCN.
-                </Text>
-              </>
-            ) : null}
-          </DetailSection>
-        ) : null}
-
-        {narrative.length > 0 ? (
-          <DetailSection label="Leitura de campo" icon="book-outline" editorial>
-            <Text style={[styles.glossaryHint, { color: c.textSecondary }, scaled(13, 19)]}>
-              Texto extraído do guia de campo registado para esta espécie.
-            </Text>
-            {narrative.map((paragraph, index) => (
-              <Text
-                key={`field-guide-${index}`}
-                style={[styles.narrativeText, { color: c.ink }, scaled(14, 21)]}
-              >
-                {capitalizeFirstLetter(paragraph)}
-              </Text>
-            ))}
-          </DetailSection>
-        ) : null}
-
-        {resolvedBird.scientificSource ? (
-          <DetailSection label="Fontes" icon="library-outline">
-            <Text style={[styles.detailText, { color: c.ink }, scaled(14, 21)]}>
-              {resolvedBird.scientificSource}
-            </Text>
-          </DetailSection>
-        ) : null}
-
-        <View style={[styles.creditBlock, { backgroundColor: c.surface, borderColor: c.border }]}>
-          {credit ? (
-            <Text style={[styles.creditText, { color: c.textSecondary }, scaled(13, 19)]}>
-              Fotografia: {credit}
-            </Text>
-          ) : null}
-          <Text style={[styles.creditText, { color: c.textSecondary }, scaled(13, 19)]}>
-            Informação resumida de guias de campo e da Lista das Aves de Angola. Sempre que um dado não existe na
-            fonte, a ficha di-lo em vez de o inventar.
-          </Text>
-        </View>
+          <Topic title="Fontes" text={bird.scientificSource || MISSING} />
+        </ScrollView>
       </View>
     </AtlasScreen>
   );
 }
 
-function SongButton({ url }: { url?: string }) {
-  const player = useAudioPlayer(url ?? null);
-  const status = useAudioPlayerStatus(player);
-  const c = useThemePalette();
-  const { styles } = useThemedStyles(createStyles);
-  const { scaled } = useTextScale();
-
-  const onPress = () => {
-    if (!url) {
-      Alert.alert(
-        'Canto não disponível',
-        'Ainda não existem gravações licenciadas para esta espécie. A descrição do canto está na secção «Canto».',
-      );
-      return;
-    }
-    try {
-      if (status.playing) {
-        player.pause();
-        return;
-      }
-      if (
-        status.didJustFinish ||
-        (status.duration > 0 && status.currentTime >= status.duration - 0.05)
-      ) {
-        player.seekTo(0);
-      }
-      player.play();
-    } catch {
-      Alert.alert(
-        'Não foi possível reproduzir o áudio',
-        'Verifique a conexão e tente novamente mais tarde.',
-      );
-    }
-  };
-
-  const label = !url
-    ? 'Ouvir o canto (indisponível)'
-    : status.playing
-      ? 'Pausar o canto'
-      : 'Ouvir o canto';
-
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [
-        styles.songButton,
-        { borderColor: c.borderStrong, backgroundColor: c.surfaceSubtle },
-        pressed && styles.pressed,
-      ]}
-    >
-      <Ionicons
-        name={status.playing ? 'pause' : url ? 'play' : 'play-outline'}
-        size={18}
-        color={url ? c.accentText : c.textSecondary}
-      />
-      <Text style={[styles.songText, { color: c.ink }, scaled(14, 20)]}>{label}</Text>
-      <Text style={[styles.songNote, { color: c.textSecondary }, scaled(12, 17)]}>
-        {url ? 'áudio disponível' : 'em preparação'}
-      </Text>
-    </Pressable>
-  );
-}
-
-function DetailSection({
-  label,
-  icon,
-  children,
-  editorial = false,
-}: {
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  children: React.ReactNode;
-  editorial?: boolean;
+function Topic({ title, text, references, children }: {
+  title: string;
+  text?: string;
+  references?: SheetReference[];
+  children?: React.ReactNode;
 }) {
-  const c = useThemePalette();
   const { styles } = useThemedStyles(createStyles);
   const { scaled } = useTextScale();
+  if (!text && !children) return null;
   return (
-    <View
-      style={[
-        styles.detailSection,
-        {
-          backgroundColor: editorial ? c.surfaceSubtle : c.surface,
-          borderColor: c.border,
-        },
-      ]}
-    >
-      <View style={styles.detailSectionHead}>
-        <Ionicons name={icon} size={iconSizes.sm} color={c.accentText} />
-        <Text style={[styles.detailSectionLabel, { color: c.accentText }, scaled(12, 16)]}>
-          {label}
-        </Text>
-      </View>
-      <View style={styles.detailSectionBody}>{children}</View>
+    <View style={styles.topic}>
+      <Text accessibilityRole="header" style={[styles.heading, scaled(16, 21)]}>{title}</Text>
+      {text && (references?.length
+        ? <FieldGuidePhotoText text={text} references={references} style={[styles.body, scaled(14, 21)]} />
+        : <Text style={[styles.body, scaled(14, 21)]}>{text}</Text>)}
+      {children}
     </View>
   );
 }
 
-function StatusChip({ label }: { label: string }) {
-  const c = useThemePalette();
+function SongButton({ recording }: { recording: NonNullable<ReturnType<typeof sheetRecording>> }) {
+  const player = useAudioPlayer(recording.url);
+  const status = useAudioPlayerStatus(player);
   const { styles } = useThemedStyles(createStyles);
   const { scaled } = useTextScale();
   return (
-    <View
-      style={[
-        styles.statusChip,
-        { borderColor: c.accentText, backgroundColor: c.surfaceSubtle },
-      ]}
-    >
-      <Text style={[styles.statusChipText, { color: c.accentText }, scaled(12, 16)]}>{label}</Text>
-    </View>
+    <>
+      <AtlasButton label={status.playing ? 'Pausar canto' : 'Ouvir canto'} variant="secondary"
+        onPress={async () => {
+          try {
+            if (status.playing) { player.pause(); return; }
+            if (status.didJustFinish || (status.duration > 0 && status.currentTime >= status.duration - 0.05)) {
+              await player.seekTo(0);
+            }
+            player.play();
+          } catch {
+            Alert.alert('Não foi possível reproduzir o áudio');
+          }
+        }} />
+      <Text style={[styles.body, scaled(12, 17)]}>{recording.credit} · {recording.license}{'\n'}{recording.sourceUrl}</Text>
+    </>
   );
 }
 
-const createStyles = (c: ThemePalette) =>
-  StyleSheet.create({
-    heroFull: {
-      height: 280,
-      overflow: 'hidden',
-      backgroundColor: c.surfaceSubtle,
-    },
-    heroFullImage: { width: '100%', height: '100%' },
-    heroPlaceholder: {
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    heroFullScrim: {
-      position: 'absolute',
-      top: 0,
-      right: 0,
-      bottom: 0,
-      left: 0,
-    },
-    heroFullCopy: {
-      position: 'absolute',
-      left: dimensions.screenGutter,
-      right: dimensions.screenGutter,
-      bottom: spacing.base,
-    },
-    heroFullBadge: {
-      alignSelf: 'flex-start',
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs,
-      borderRadius: radii.pill,
-      marginBottom: spacing.sm,
-    },
-    heroFullBadgeText: {
-      fontWeight: typography.weight.bold,
-      letterSpacing: 0.7,
-      textTransform: 'uppercase',
-    },
-    heroFullName: {
-      fontFamily: typography.family.display,
-      fontWeight: typography.weight.bold,
-      letterSpacing: typography.tracking.snug,
-      textShadowColor: 'rgba(0,0,0,0.55)',
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 4,
-    },
-    heroFullScientific: {
-      marginTop: spacing.xs,
-      fontFamily: typography.family.display,
-      fontStyle: 'italic',
-      textShadowColor: 'rgba(0,0,0,0.55)',
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 3,
-    },
-    heroCredit: {
-      marginTop: spacing.xs,
-      fontSize: 11,
-      lineHeight: 15,
-      fontFamily: typography.family.ui,
-      textShadowColor: 'rgba(0,0,0,0.55)',
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 3,
-    },
-    body: {
-      paddingHorizontal: dimensions.screenGutter,
-      paddingTop: spacing.base,
-      paddingBottom: spacing.xl,
-    },
-    fullButton: { width: '100%', marginTop: spacing.sm },
-    summaryCard: {
-      padding: spacing.base,
-      borderRadius: radii.lg,
-      borderWidth: StyleSheet.hairlineWidth,
-    },
-    summaryLabel: {
-      fontFamily: typography.family.ui,
-      fontWeight: typography.weight.bold,
-      textTransform: 'uppercase',
-      letterSpacing: 0.6,
-      marginBottom: spacing.xs,
-    },
-    summaryText: {
-      fontFamily: typography.family.ui,
-      marginBottom: spacing.md,
-    },
-    songButton: {
-      minHeight: dimensions.minTouchTarget,
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      gap: spacing.sm,
-      paddingHorizontal: spacing.md,
-      paddingVertical: spacing.sm,
-      borderRadius: radii.sm,
-      borderWidth: 1,
-    },
-    pressed: { opacity: 0.85 },
-    songText: {
-      fontFamily: typography.family.ui,
-      fontWeight: typography.weight.bold,
-    },
-    songNote: {
-      fontFamily: typography.family.ui,
-    },
-    factGrid: {
-      marginTop: spacing.md,
-      paddingHorizontal: spacing.base,
-      borderRadius: radii.lg,
-      borderWidth: StyleSheet.hairlineWidth,
-    },
-    fact: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      justifyContent: 'space-between',
-      gap: spacing.sm,
-      paddingVertical: spacing.sm,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-    },
-    factLabel: {
-      fontFamily: typography.family.ui,
-      fontWeight: typography.weight.semibold,
-    },
-    factValue: {
-      fontFamily: typography.family.ui,
-      flexShrink: 1,
-      textAlign: 'right',
-    },
-    detailSection: {
-      marginTop: spacing.base,
-      padding: spacing.base,
-      borderRadius: radii.lg,
-      borderWidth: StyleSheet.hairlineWidth,
-    },
-    detailSectionHead: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-      marginBottom: spacing.sm,
-    },
-    detailSectionLabel: {
-      fontFamily: typography.family.ui,
-      fontWeight: typography.weight.bold,
-      textTransform: 'uppercase',
-      letterSpacing: 0.6,
-      flexShrink: 1,
-    },
-    detailSectionBody: { gap: spacing.xs },
-    detailText: {
-      fontFamily: typography.family.ui,
-    },
-    detailSubLabel: {
-      fontFamily: typography.family.ui,
-      fontWeight: typography.weight.bold,
-      textTransform: 'uppercase',
-      letterSpacing: 0.6,
-      marginTop: spacing.sm,
-      marginBottom: 2,
-    },
-    detailNote: {
-      fontFamily: typography.family.ui,
-      fontStyle: 'italic',
-      marginTop: spacing.xs,
-    },
-    conservationRow: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: spacing.sm,
-    },
-    statusChip: {
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs,
-      borderRadius: radii.pill,
-      borderWidth: 1,
-    },
-    statusChipText: {
-      fontFamily: typography.family.ui,
-      fontWeight: typography.weight.bold,
-    },
-    glossaryHint: {
-      fontFamily: typography.family.ui,
-      fontStyle: 'italic',
-      marginBottom: spacing.xs,
-    },
-    narrativeText: {
-      fontFamily: typography.family.ui,
-    },
-    creditBlock: {
-      marginTop: spacing.base,
-      padding: spacing.md,
-      borderRadius: radii.lg,
-      borderWidth: StyleSheet.hairlineWidth,
-      gap: spacing.xs,
-    },
-    creditText: {
-      fontFamily: typography.family.ui,
-    },
-    toastWrap: {
-      position: 'absolute',
-      left: 0,
-      right: 0,
-      bottom: spacing.xxl,
-      alignItems: 'center',
-      paddingHorizontal: spacing.lg,
-    },
-    toast: {
-      paddingHorizontal: spacing.base,
-      paddingVertical: spacing.sm,
-      borderRadius: radii.pill,
-    },
-    toastText: {
-      fontFamily: typography.family.ui,
-      fontWeight: typography.weight.semibold,
-      textAlign: 'center',
-    },
-  });
+const createStyles = (c: ThemePalette) => StyleSheet.create({
+  split: { flex: 1, minHeight: 0, flexDirection: 'row' },
+  information: { flex: 0, width: '50%', height: '100%', minWidth: 0, backgroundColor: c.paper, borderLeftColor: c.borderStrong, borderLeftWidth: StyleSheet.hairlineWidth },
+  reading: { paddingHorizontal: spacing.md, paddingBottom: spacing.lg },
+  topic: { gap: spacing.xs, paddingVertical: spacing.md, borderBottomColor: c.border, borderBottomWidth: StyleSheet.hairlineWidth },
+  heading: { color: c.accentText, fontFamily: typography.family.display, fontWeight: typography.weight.bold },
+  body: { color: c.ink },
+});

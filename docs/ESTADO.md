@@ -1,6 +1,6 @@
 # Estado da missão Olondjila
 
-Atualizado: 2026-12-23 — Fases 0, 1 e 2 concluídas (Fases 1 e 2 com ressalva de teste nativo/autenticado).
+Atualizado: 2026-12-24 — Fases 0–2 fechadas com as ressalvas abaixo; Fase 3 implementada e validada na Web.
 
 ## Feito
 
@@ -31,9 +31,16 @@ Atualizado: 2026-12-23 — Fases 0, 1 e 2 concluídas (Fases 1 e 2 com ressalva 
 - **Higiene:** `expo-av` removido de `package.json`/lock; `expo-audio` + `expo-asset` configurados em `app.json`; `frontend/AGENTS.md` atualizado com a nova organização.
 - **Provas:** `npx tsc --noEmit` → exit 0; `npx expo lint --no-cache` → 0 erros, 0 avisos; `npm run test:auth` → 13/13; `npx expo-doctor` → 20/20; `npx expo install --check` → `Dependencies are up to date`; `npx expo export --platform android` → bundle Hermes 4.1 MB gerado; Playwright/Chrome headless a 360×800 e 390×800 → `/login`, `/registo`, `/recuperar`, `/redefinir-palavra-passe` com HTTP 200, 0 erros de página, 0 alvos de toque <44 px, `/` redireciona para `/login`; único erro de consola: `ERR_CONNECTION_REFUSED` do Supabase local (serviço ausente). Capturas em `%TEMP%\opencode\phase2-*.png` e `phase2-360-login-light.png`.
 
+### Fase 3 — Ficha da ave
+- Divisão 50/50 a toda a altura disponível entre cabeçalho e navegação. Galeria horizontal de três posições à esquerda; secções com scroll próprio à direita. No Turaco há três fotos licenciadas; as posições sem conteúdo noutras fichas são assinaladas, sem reutilizar fotos de outra ave.
+- Termos azuis abrem fotografia, legenda e crédito no Turaco (habitat) e na Cossifa (alimentação). Abrem ao passar o cursor, tocar ou usar teclado; fecham por fora, X ou Esc. As referências ilustrativas não provam a presença da ave no local nem o consumo da espécie fotografada.
+- Corrigida a leitura de `media` da API. Créditos, licenças e lacunas em `frontend/assets/ATTRIBUTIONS.md` e `docs/LACUNAS.md`.
+- **Provas:** `npx tsc --noEmit` e `npx expo lint --no-cache` sem erros; `npm run test:auth` 13/13; `node tests/bird-sheet.web.cjs` em Chromium/Playwright com API e sessão locais simuladas: 360×800 → 180/180 px; 390×800 → 195/195 px; 1024×800 → 512/512 px. Verificados altura, scroll independente, deslize por toque a 360 px, setas, termos de habitat/alimentação, fecho, media da API e ausência de erros de página. Capturas em `%TEMP%\opencode\olondjila-fase3-360*.png`. `npx expo export --platform android` → `index-3c37e746e7101191b5c1007d06472ee7.hbc` (4.1 MB). O bundle não prova execução nativa.
+- Implementação: OpenCode; revisão independente: subagente OpenCode após MiMo CLI exceder 90 s. Metadados de imagens verificados no Wikimedia Commons. O teste automatizado reproduz o fluxo web sem alterar a autenticação da app.
+
 ## Em curso
 
-- **Fase 3 — Ficha da ave:** a iniciar (divisão 50/50, 3 fotos deslizáveis, palavras relevantes em sublinhado azul ligadas a habitat/alimentação com popover de imagem/crédito, fecho por fora/X/Esc, teste a 360 px).
+- **Fase 4 — preparação do piloto:** `specialBirds.json` tem 72 fichas com fonte bibliográfica e 45 rótulos `Comum` no recorte de Mills (2018), sem frequência nacional comparável. Os JSON avulsos não substituem validação por espécie. Na verificação de acesso de 24/12, eBird Angola e GBIF responderam HTTP 200, Avibase HTTP 403 e BirdLife DataZone HTTP 429. A contagem bruta de ocorrências do GBIF não é abundância. O cruzamento taxonómico e o piloto de 30 ainda não foram concluídos.
 
 ## Bloqueado / decisões do utilizador
 
@@ -43,8 +50,8 @@ Atualizado: 2026-12-23 — Fases 0, 1 e 2 concluídas (Fases 1 e 2 com ressalva 
 - **MCP Figma/outros** sem autenticação.
 - **Node 24.22.1 vs `.node-version` 22.13.0**; sem nvm/fnm/volta.
 - **`ffmpeg`** ausente do PATH.
-- **Fase 4** exige mostrar o piloto de 30 espécies ao utilizador antes de continuar; **Fase 3** exige aprovação se o texto a 360 px ficar ilegível.
+- **Fase 4:** mostrar o piloto de 30 espécies antes de começar os lotes. A Fase 3 manteve a divisão 50/50 após validação visual a 360 px.
 
 ## Próximo passo
 
-- **Fase 3:** reconstruir `BirdScreen` com divisão 50/50, 3 fotos deslizáveis à esquerda, informação por temas com scroll próprio à direita, palavras relevantes com sublinhado azul ligadas a habitat/alimentação (imagem + legenda + crédito ao passar/tocar; fechar por fora/X/Esc), testar a 360 px e recolher capturas; se ilegível, parar e pedir aprovação.
+- **Fase 4:** obter a lista de Angola com versão taxonómica e as frequências de listas completas (região e período definidos). Cruzar presença e nomes com Avibase, BirdLife, GBIF, eBird e literatura. Registar divergências, esforço de amostragem e fontes por campo; apresentar o piloto de 30 antes de processar lotes. Fases 5–8 ainda em aberto.

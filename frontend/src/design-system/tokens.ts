@@ -32,6 +32,7 @@ export const colors = {
   /** 5.6:1 against background, meeting WCAG AA for normal text. */
   textSecondary: '#5d665b',
   teal: '#3f8793',
+  linkText: '#14578c',
   infoText: '#245b63',
   infoSurface: '#e3efed',
   white: '#ffffff',
@@ -295,6 +296,7 @@ export const darkColors = {
   danger: '#e08a7a',
   dangerSurface: '#2c1a18',
   teal: '#6fb0bc',
+  linkText: '#9bcaff',
   infoText: '#8fc9d4',
   infoSurface: '#1c3a3c',
   white: '#ffffff',

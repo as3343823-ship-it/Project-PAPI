@@ -16,6 +16,7 @@ export type BirdMedia = {
   sourceUrl?: string | null;
   mimeType?: string | null;
   isPrimary?: boolean;
+  sortOrder?: number;
 };
 
 export type Bird = {
@@ -28,6 +29,8 @@ export type Bird = {
   conservationStatus?: string;
   image?: number | { uri: string };
   imageCredit?: string;
+  imageLicense?: string;
+  imageSourceUrl?: string;
   endemic?: boolean;
   index?: number;
   habitatNotes?: string;
@@ -114,23 +117,31 @@ interface ApiBird {
   endemic?: boolean;
   image_url?: string;
   image_credit?: string;
+  image_license?: string;
+  image_source_url?: string;
   scientific_source?: string;
+  diet?: string;
+  media?: ApiBirdMedia[];
   order_name?: string;
   family_name?: string;
-  bird_media?: {
-    kind?: string;
-    url?: string;
-    title?: string | null;
-    credit?: string | null;
-    license?: string | null;
-    source_url?: string | null;
-    mime_type?: string | null;
-    is_primary?: boolean;
-  }[];
+  bird_media?: ApiBirdMedia[];
 }
 
+type ApiBirdMedia = {
+  kind?: string;
+  url?: string;
+  title?: string | null;
+  credit?: string | null;
+  license?: string | null;
+  source_url?: string | null;
+  mime_type?: string | null;
+  is_primary?: boolean;
+  sort_order?: number;
+};
+
 function apiToBird(data: ApiBird): Bird {
-  const mediaList: BirdMedia[] = (data.bird_media ?? []).map((m) => ({
+  const media = (data.media?.length ? data.media : data.bird_media ?? []);
+  const mediaList: BirdMedia[] = media.map((m) => ({
     kind: m.kind ?? '',
     url: m.url ?? '',
     title: m.title ?? undefined,
@@ -139,6 +150,7 @@ function apiToBird(data: ApiBird): Bird {
     sourceUrl: m.source_url ?? undefined,
     mimeType: m.mime_type ?? undefined,
     isPrimary: m.is_primary ?? false,
+    sortOrder: m.sort_order,
   }));
   const audio = mediaList.find((m) => m.kind === 'audio');
   return {
@@ -151,8 +163,11 @@ function apiToBird(data: ApiBird): Bird {
     conservationStatus: data.conservation_status,
     image: data.image_url ? { uri: data.image_url } : undefined,
     imageCredit: data.image_credit || undefined,
+    imageLicense: data.image_license || undefined,
+    imageSourceUrl: data.image_source_url || undefined,
     endemic: data.endemic,
-    habitatNotes: data.description || data.habitat || undefined,
+    habitatNotes: data.description || undefined,
+    dietNotes: data.diet || undefined,
     distribution: data.distribution || undefined,
     scientificSource: data.scientific_source || undefined,
     orderName: data.order_name || undefined,
@@ -236,9 +251,9 @@ export async function loadBirdById(id: string): Promise<Bird | null> {
     const data = await getJson<ApiBird>(`/api/birds/${encodeURIComponent(id)}`);
     return data ? apiToBird(data) : null;
   } catch (error) {
+    if ((error as HttpError).statusCode === 404) return null;
     const local = DEFAULT_BIRDS.find((bird) => bird.id === id);
     if (local) return local;
-    if ((error as HttpError).statusCode === 404) return null;
     throw error;
   }
 }
