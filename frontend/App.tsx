@@ -41,17 +41,17 @@ type Bird = {
 };
 
 const COLORS = {
-  forest: '#173D34',
-  forestSoft: '#28564A',
-  ink: '#202B25',
-  muted: '#73796F',
-  cream: '#F5F2EA',
-  paper: '#FBFAF6',
-  line: '#E4DFD4',
-  gold: '#C1A061',
-  goldPale: '#EEE4CF',
-  sage: '#E7ECE3',
-  rust: '#A85F49',
+  forest: '#123428',
+  forestSoft: '#1B4A38',
+  ink: '#282A22',
+  muted: '#74766A',
+  cream: '#FBF6EC',
+  paper: '#FFFAF1',
+  line: '#EADFCB',
+  gold: '#C9963A',
+  goldPale: '#F4CB82',
+  sage: '#DFE9D2',
+  rust: '#BF6738',
 };
 
 const BIRDS: Bird[] = [
@@ -259,10 +259,21 @@ function AppContents() {
     const featuredBird = visibleBirds[0];
     return (
       <>
+        <View style={styles.discoveryBand}>
+          <View style={styles.discoveryIcon}>
+            <Icon name="binoculars-outline" size={21} color={COLORS.rust} />
+          </View>
+          <View style={styles.discoveryCopy}>
+            <Text style={styles.discoveryTitle}>Descoberta de hoje</Text>
+            <Text style={styles.discoveryCaption}>Explore espécies, habitats e aves de Angola.</Text>
+          </View>
+          <Icon name="chevron-forward" size={17} color={COLORS.rust} />
+        </View>
+
         <View style={styles.pageIntro}>
-          <Text style={styles.eyebrow}>CADERNO DE CAMPO · ANGOLA</Text>
-          <Text style={styles.pageTitle}>Aves de Angola</Text>
-          <Text style={styles.pageSubtitle}>Espécies, habitats e pequenas histórias da biodiversidade.</Text>
+          <Text style={styles.eyebrow}>GUIA DE CAMPO · ANGOLA</Text>
+          <Text style={styles.pageTitle}>Catálogo de aves</Text>
+          <Text style={styles.pageSubtitle}>{BIRDS.length} espécies · fichas educativas para observar a natureza.</Text>
         </View>
 
         <View style={styles.searchBox}>
@@ -304,7 +315,7 @@ function AppContents() {
         {featuredBird ? (
           <>
             <View style={styles.sectionLead}>
-              <Text style={styles.eyebrow}>UMA ESPÉCIE PARA REPARAR</Text>
+              <Text style={styles.eyebrow}>UMA AVE PARA REPARAR</Text>
               <Text style={styles.sectionCaption}>{visibleBirds.length.toString().padStart(2, '0')} espécies neste recorte</Text>
             </View>
             <BirdFeature
@@ -505,7 +516,7 @@ function AppContents() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <View style={styles.appShell}>
         <View style={styles.topBar}>
           <View style={styles.brandRow}>
@@ -513,8 +524,8 @@ function AppContents() {
               <Icon name="leaf-outline" size={20} color={COLORS.forest} />
             </View>
             <View>
-              <Text style={styles.brandName}>Olondjila</Text>
-              <Text style={styles.brandSubtitle}>AVES & NATUREZA</Text>
+              <Text style={styles.brandName}>olondjila</Text>
+              <Text style={styles.brandSubtitle}>AVES DE ANGOLA</Text>
             </View>
           </View>
           <View style={styles.locationPill}>
@@ -789,17 +800,22 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: COLORS.cream },
+  safeArea: { flex: 1, backgroundColor: COLORS.forest },
   appShell: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center', backgroundColor: COLORS.cream },
   topBar: {
-    minHeight: 62,
-    paddingHorizontal: 19,
+    minHeight: 70,
+    paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(32,43,37,0.08)',
-    backgroundColor: 'rgba(251,250,246,0.92)',
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+    backgroundColor: COLORS.forest,
+    shadowColor: '#0B241B',
+    shadowOpacity: 0.16,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 4,
   },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   brandMark: {
@@ -807,20 +823,25 @@ const styles = StyleSheet.create({
     height: 35,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(23,61,52,0.2)',
+    borderColor: 'rgba(244,203,130,0.45)',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F5F2EA',
+    backgroundColor: '#F6E7C5',
   },
-  brandName: { color: COLORS.forest, fontFamily: 'serif', fontSize: 20, lineHeight: 22, letterSpacing: -0.6 },
-  brandSubtitle: { marginTop: 2, color: '#898A7E', fontSize: 7.5, fontWeight: '700', letterSpacing: 1.45 },
-  locationPill: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 20, backgroundColor: COLORS.sage },
-  locationDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: COLORS.gold },
-  locationText: { color: COLORS.forest, fontSize: 8, fontWeight: '700', letterSpacing: 1.1 },
+  brandName: { color: '#F6E7C5', fontFamily: 'serif', fontSize: 21, lineHeight: 23, letterSpacing: -0.45, fontStyle: 'italic' },
+  brandSubtitle: { marginTop: 2, color: 'rgba(255,250,241,0.68)', fontSize: 7.5, fontWeight: '700', letterSpacing: 1.45 },
+  locationPill: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)', backgroundColor: 'rgba(255,255,255,0.09)' },
+  locationDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: COLORS.goldPale },
+  locationText: { color: '#F6E7C5', fontSize: 8, fontWeight: '700', letterSpacing: 1.1 },
   scrollView: { flex: 1 },
-  scrollContent: { paddingHorizontal: 18, paddingTop: 20, paddingBottom: 28 },
+  scrollContent: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 28 },
+  discoveryBand: { minHeight: 76, marginBottom: 18, paddingHorizontal: 13, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 11, borderWidth: 1, borderColor: 'rgba(90,58,34,0.1)', borderRadius: 19, backgroundColor: '#F7E9D2' },
+  discoveryIcon: { width: 43, height: 43, alignItems: 'center', justifyContent: 'center', borderRadius: 15, borderWidth: 1, borderColor: 'rgba(143,47,35,0.1)', backgroundColor: 'rgba(255,250,241,0.78)' },
+  discoveryCopy: { flex: 1 },
+  discoveryTitle: { color: COLORS.ink, fontSize: 13, fontWeight: '800', letterSpacing: -0.15 },
+  discoveryCaption: { marginTop: 3, color: COLORS.muted, fontSize: 10.5, lineHeight: 15 },
   pageIntro: { marginBottom: 17 },
-  eyebrow: { color: '#657469', fontSize: 8.5, fontWeight: '700', letterSpacing: 1.45, lineHeight: 13 },
+  eyebrow: { color: '#6D795F', fontSize: 8.5, fontWeight: '700', letterSpacing: 1.45, lineHeight: 13 },
   pageTitle: { marginTop: 5, marginBottom: 6, color: COLORS.ink, fontFamily: 'serif', fontSize: 31, lineHeight: 36, letterSpacing: -0.9 },
   pageSubtitle: { maxWidth: 335, color: COLORS.muted, fontSize: 12.5, lineHeight: 18 },
   searchBox: {
@@ -832,12 +853,12 @@ const styles = StyleSheet.create({
     gap: 10,
     borderRadius: 13,
     borderWidth: 1,
-    borderColor: 'rgba(23,61,52,0.12)',
+    borderColor: 'rgba(18,52,40,0.14)',
     backgroundColor: COLORS.paper,
   },
   searchInput: { flex: 1, minHeight: 44, paddingVertical: 0, color: COLORS.ink, fontSize: 12 },
   filterRow: { gap: 7, paddingVertical: 2, paddingRight: 4 },
-  filterChip: { minHeight: 34, justifyContent: 'center', paddingHorizontal: 13, borderRadius: 18, borderWidth: 1, borderColor: '#DDD9CE', backgroundColor: 'rgba(251,250,246,0.74)' },
+  filterChip: { minHeight: 34, justifyContent: 'center', paddingHorizontal: 13, borderRadius: 18, borderWidth: 1, borderColor: '#E5DAC4', backgroundColor: 'rgba(255,250,241,0.92)' },
   filterChipSelected: { borderColor: COLORS.forest, backgroundColor: COLORS.forest },
   filterChipText: { color: '#62685F', fontSize: 10, fontWeight: '600' },
   filterChipTextSelected: { color: COLORS.paper },
@@ -847,10 +868,10 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     overflow: 'hidden',
-    borderRadius: 21,
+    borderRadius: 23,
     backgroundColor: COLORS.paper,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(32,43,37,0.11)',
+    borderColor: 'rgba(90,58,34,0.12)',
     shadowColor: '#183A31',
     shadowOpacity: 0.08,
     shadowRadius: 14,
@@ -879,8 +900,8 @@ const styles = StyleSheet.create({
   openFeatureText: { color: COLORS.forest, fontSize: 9.5, fontWeight: '700' },
   detailSaveButton: { minHeight: 31, marginTop: 5, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 9, backgroundColor: '#EEF1E9' },
   detailSaveText: { color: COLORS.forest, fontSize: 9, fontWeight: '700' },
-  fieldNote: { minHeight: 76, marginTop: 13, paddingHorizontal: 12, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 15, backgroundColor: '#E9EDE5' },
-  noteMark: { width: 31, height: 31, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F7F6F0' },
+  fieldNote: { minHeight: 76, marginTop: 13, paddingHorizontal: 12, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: 'rgba(90,58,34,0.08)', borderRadius: 17, backgroundColor: '#E8EEDC' },
+  noteMark: { width: 34, height: 34, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F9F5E8' },
   noteTextWrap: { flex: 1 },
   noteText: { marginTop: 3, color: '#4E5A51', fontSize: 10.5, lineHeight: 15 },
   moreSection: { marginTop: 25 },
@@ -927,7 +948,7 @@ const styles = StyleSheet.create({
   detailLabel: { color: '#737B70', fontSize: 8, fontWeight: '800', letterSpacing: 1.35 },
   detailCopy: { marginTop: 5, color: '#515B52', fontSize: 11.5, lineHeight: 18 },
   creditNote: { marginTop: 18, color: '#8A8D82', fontSize: 8.5, lineHeight: 13 },
-  tabBar: { minHeight: 64, marginHorizontal: 13, marginTop: 7, marginBottom: 3, paddingHorizontal: 5, paddingVertical: 5, flexDirection: 'row', alignItems: 'stretch', borderRadius: 20, borderWidth: 1, borderColor: 'rgba(232,218,179,0.15)', backgroundColor: COLORS.forest, shadowColor: '#112B25', shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  tabBar: { minHeight: 68, marginHorizontal: 13, marginTop: 7, marginBottom: 6, paddingHorizontal: 5, paddingVertical: 5, flexDirection: 'row', alignItems: 'stretch', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: '#123428', shadowColor: '#0B241B', shadowOpacity: 0.2, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 5 },
   tabButton: { flex: 1, minWidth: 0, minHeight: 52, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: 15 },
   tabButtonSelected: { backgroundColor: 'rgba(255,255,255,0.09)' },
   tabLabel: { color: 'rgba(251,250,246,0.7)', fontSize: 9, lineHeight: 11, fontWeight: '600' },

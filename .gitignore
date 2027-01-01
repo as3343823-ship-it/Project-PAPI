@@ -28,3 +28,6 @@ backend/services/ai/models/
 .DS_Store
 Thumbs.db
 *.log
+
+# Supabase local runtime secrets (never commit credentials)
+supabase/.temp/

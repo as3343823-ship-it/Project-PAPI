@@ -1,0 +1,440 @@
+{
+  "completed_species": [
+    "Apus barbatus sladeniae",
+    "Apus horus toulsoni/fuscobrunneus",
+    "Batis margaritae",
+    "Batis minulla",
+    "Camaroptera brevicaudata harterti",
+    "Caprimulgus ruwenzorii koesteri",
+    "Centropus anselli",
+    "Certhilauda subcoronata benguelensis",
+    "Chlorocichla falkensteini",
+    "Cichladusa ruficauda",
+    "Cinnyris ludovicensis",
+    "Cinnyris oustaleti",
+    "Cisticola anonymus bulliens",
+    "Cisticola bailunduensis",
+    "Cisticola erythrops lepe",
+    "Cisticola melanurus",
+    "Coccopygia [melanotis] bocagei",
+    "Colius castanotus",
+    "Cossypha ansorgei",
+    "Cossypha heinrichi",
+    "Crithagra [gularis] benguellensis",
+    "Crithagra capistrata",
+    "Cyanomitra bannermani",
+    "Eremomela atricollis",
+    "Eremomela icteropygialis salvadorii",
+    "Erythropygia leucosticta",
+    "Estrilda thomensis",
+    "Euplectes aureus",
+    "Euschistospiza cinereovinacea",
+    "Gymnobucco calvus vernayi",
+    "Hirundo nigrorufa",
+    "Hyliota [australis] slatini",
+    "Lagonosticta [rhodopareia] ansorgei",
+    "Lagonosticta rubricata landanae",
+    "Lamprotornis acuticaudus",
+    "Lamprotornis mevesii benguelensis",
+    "Laniarius amboimensis",
+    "Laniarius brauni",
+    "Lybius [leucocephalus] leucogaster",
+    "Macronyx fuelleborni",
+    "Macronyx grimwoodi",
+    "Macrosphenus pulitzeri",
+    "Malaconotus monteiri",
+    "Melaenornis brunneus",
+    "Mirafra angolensis",
+    "Myrmecocichla tholloni",
+    "Nectarinia bocagii",
+    "Neocichla gutturalis",
+    "Neolestes torquatus",
+    "Nesocharis ansorgei",
+    "Nicator vireo",
+    "Petrochelidon rufigula",
+    "Phedina brazzae",
+    "Phyllastrephus [albigularis] viridiceps",
+    "Phyllastrephus fulviventris",
+    "Phylloscopus laura",
+    "Pitta [angolensis] angolensis",
+    "Platysteira albifrons",
+    "Plocepasser rufoscapulatus",
+    "Ploceus angolensis",
+    "Ploceus nigrimentus",
+    "Ploceus subpersonatus",
+    "Ploceus temporalis",
+    "Prionops gabela",
+    "Pternistis griseostriatus",
+    "Pternistis swierstrai",
+    "Scleroptila finschi",
+    "Sheppardia [bocagei] bocagei",
+    "Sheppardia gabela",
+    "Stactolaema anchietae",
+    "Tauraco erythrolophus",
+    "Telophorus viridis viridis"
+  ],
+  "manifest_rows": [
+    {
+      "path": "val/phedina-brazzae/phedina-brazzae_b45481b09683.png",
+      "scientific_name": "Phedina brazzae",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Brazza%27s_Martin_Phedinopsis_brazzae_in_Cuanza_Sul,_Angola.png",
+      "creator": "Barry Reed",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/nesocharis-ansorgei/nesocharis-ansorgei_ef18ea3b6d91.jpeg",
+      "scientific_name": "Nesocharis ansorgei",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Nesocharis_ansorgei_-_timboucher_-_304502955.jpeg",
+      "creator": "timboucher",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/cyanomitra-bannermani/cyanomitra-bannermani_9ac1b930c172.jpeg",
+      "scientific_name": "Cyanomitra bannermani",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cyanomitra_bannermani_-_Tom_Field_-_481119961.jpeg",
+      "creator": "Tom Field",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/nectarinia-bocagii/nectarinia-bocagii_4d8d98c1db42.jpg",
+      "scientific_name": "Nectarinia bocagii",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Monograph_of_the_Nectariniidae.jpg",
+      "creator": "Biodiversity Heritage Library",
+      "license": "CC BY 2.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/cinnyris-oustaleti/cinnyris-oustaleti_c40c40841561.jpeg",
+      "scientific_name": "Cinnyris oustaleti",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.150552_1_-_Prestarinia_oustaleti_oustaleti_Bocage,_1878_-_Nectariniidae_-_bird_skin_specimen.jpeg",
+      "creator": "Bocage, 1878",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/cinnyris-oustaleti/cinnyris-oustaleti_486b36272f67.jpeg",
+      "scientific_name": "Cinnyris oustaleti",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.150551_1_-_Prestarinia_oustaleti_oustaleti_Bocage,_1878_-_Nectariniidae_-_bird_skin_specimen.jpeg",
+      "creator": "Bocage, 1878",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/cinnyris-oustaleti/cinnyris-oustaleti_4e6eefac5c80.jpeg",
+      "scientific_name": "Cinnyris oustaleti",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.150551_2_-_Prestarinia_oustaleti_oustaleti_Bocage,_1878_-_Nectariniidae_-_bird_skin_specimen.jpeg",
+      "creator": "Bocage, 1878",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "test/cinnyris-oustaleti/cinnyris-oustaleti_24d42f4cc4a9.jpeg",
+      "scientific_name": "Cinnyris oustaleti",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.150552_2_-_Prestarinia_oustaleti_oustaleti_Bocage,_1878_-_Nectariniidae_-_bird_skin_specimen.jpeg",
+      "creator": "Bocage, 1878",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/cinnyris-oustaleti/cinnyris-oustaleti_5a2ac7096183.jpeg",
+      "scientific_name": "Cinnyris oustaleti",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cinnyris_oustaleti_-_Pedro_E%C3%A7a_-_562327953.jpeg",
+      "creator": "Pedro Eça",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/macrosphenus-pulitzeri/macrosphenus-pulitzeri_833b321c1623.jpg",
+      "scientific_name": "Macrosphenus pulitzeri",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pulitzer-s_Longbill_114ND500_DSC3136_DxO.jpg",
+      "creator": "Zieger M",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/neolestes-torquatus/neolestes-torquatus_10edec66aa0b.jpeg",
+      "scientific_name": "Neolestes torquatus",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.92617_2_-_Neolestes_torquatus_Cabanis,_1875_-_Pycnonotidae_-_bird_skin_specimen.jpeg",
+      "creator": "Cabanis, 1875",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/neolestes-torquatus/neolestes-torquatus_745956f88ce6.jpeg",
+      "scientific_name": "Neolestes torquatus",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.92617_1_-_Neolestes_torquatus_Cabanis,_1875_-_Pycnonotidae_-_bird_skin_specimen.jpeg",
+      "creator": "Cabanis, 1875",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/crithagra-capistrata/crithagra-capistrata_afd17399a27b.jpeg",
+      "scientific_name": "Crithagra capistrata",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Crithagra_capistrata_-_Tom_Field_-_514957930.jpeg",
+      "creator": "Tom Field",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/centropus-anselli/centropus-anselli_f9b655aaa5fc.jpeg",
+      "scientific_name": "Centropus anselli",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Centropus_anselli_-_bureaubenjamin_-_116158514.jpeg",
+      "creator": "bureaubenjamin",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/neocichla-gutturalis/neocichla-gutturalis_0266b1ebcf82.jpeg",
+      "scientific_name": "Neocichla gutturalis",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.144138_2_-_Neocichla_gutturalis_subsp._-_Sturnidae_-_bird_skin_specimen.jpeg",
+      "creator": "Desconhecido",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/neocichla-gutturalis/neocichla-gutturalis_17b97b3b2fff.jpeg",
+      "scientific_name": "Neocichla gutturalis",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.144138_1_-_Neocichla_gutturalis_subsp._-_Sturnidae_-_bird_skin_specimen.jpeg",
+      "creator": "Desconhecido",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/laniarius-brauni/laniarius-brauni_57971117ef34.jpg",
+      "scientific_name": "Laniarius brauni",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Laniarius_brauni_imported_from_iNaturalist_photo_9005374_on_19_November_2020.jpg",
+      "creator": "(c) markus lilje, some rights reserved (CC BY)",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/telophorus-viridis-viridis/telophorus-viridis-viridis_5ba750dddb60.jpg",
+      "scientific_name": "Telophorus viridis viridis",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Gorgeous_bushshrik,_Chlorophoneus_viridis,_Vumba,_Zimbabwe_(21789605036).jpg",
+      "creator": "Derek Keats from Johannesburg, South Africa",
+      "license": "CC BY 2.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/telophorus-viridis-viridis/telophorus-viridis-viridis_ace1315f61a6.jpg",
+      "scientific_name": "Telophorus viridis viridis",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Gorgeous_bushshrik,_Chlorophoneus_viridis,_Vumba,_Zimbabwe_(21194641933).jpg",
+      "creator": "Derek Keats from Johannesburg, South Africa",
+      "license": "CC BY 2.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/pitta/pitta_28f88780bff6.jpeg",
+      "scientific_name": "Pitta [angolensis] angolensis",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.36305_2_-_Pitta_angolensis_angolensis_Vieillot,_1816_-_Pittidae_-_bird_skin_specimen.jpeg",
+      "creator": "Vieillot, 1816",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/pitta/pitta_44af4924d24d.jpeg",
+      "scientific_name": "Pitta [angolensis] angolensis",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.36305_1_-_Pitta_angolensis_angolensis_Vieillot,_1816_-_Pittidae_-_bird_skin_specimen.jpeg",
+      "creator": "Vieillot, 1816",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/colius-castanotus/colius-castanotus_cac60af9e2cf.jpg",
+      "scientific_name": "Colius castanotus",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Colius_castanotus_52349018.jpg",
+      "creator": "desertnaturalist",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/colius-castanotus/colius-castanotus_eb6b2229eaba.jpeg",
+      "scientific_name": "Colius castanotus",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Colius_castanotus_-_keesgroenendijk_-_226218956.jpeg",
+      "creator": "keesgroenendijk",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "test/erythropygia-leucosticta/erythropygia-leucosticta_cd2ae230fa81.jpeg",
+      "scientific_name": "Erythropygia leucosticta",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.128947_1_-_Erythropygia_leucosticta_leucosticta_(Sharpe,_1883)_-_Turdidae_-_bird_skin_specimen.jpeg",
+      "creator": "Sharpe, 1883",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/erythropygia-leucosticta/erythropygia-leucosticta_a8e25e04aaed.jpeg",
+      "scientific_name": "Erythropygia leucosticta",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.128946_2_-_Erythropygia_leucosticta_leucosticta_(Sharpe,_1883)_-_Turdidae_-_bird_skin_specimen.jpeg",
+      "creator": "Sharpe, 1883",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/erythropygia-leucosticta/erythropygia-leucosticta_8094b5e0b1f5.jpeg",
+      "scientific_name": "Erythropygia leucosticta",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.128947_2_-_Erythropygia_leucosticta_leucosticta_(Sharpe,_1883)_-_Turdidae_-_bird_skin_specimen.jpeg",
+      "creator": "Sharpe, 1883",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/erythropygia-leucosticta/erythropygia-leucosticta_42511f536118.jpeg",
+      "scientific_name": "Erythropygia leucosticta",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.128946_1_-_Erythropygia_leucosticta_leucosticta_(Sharpe,_1883)_-_Turdidae_-_bird_skin_specimen.jpeg",
+      "creator": "Sharpe, 1883",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/macronyx-fuelleborni/macronyx-fuelleborni_fd41f74444a4.jpg",
+      "scientific_name": "Macronyx fuelleborni",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Die_V%C3%B6gel_Afrikas_(1902)_Tafel_15_(6425140495).jpg",
+      "creator": "T. G. Meissner (18xx–19xx)",
+      "license": "CC BY 2.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/macronyx-grimwoodi/macronyx-grimwoodi_dacd651494fe.jpg",
+      "scientific_name": "Macronyx grimwoodi",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Grimwood%27s_longclaw.jpg",
+      "creator": "Tom Field",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/ploceus-temporalis/ploceus-temporalis_ced58b2bfed1.png",
+      "scientific_name": "Ploceus temporalis",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Bocage%27s_Weaver_Ploceus_temporalis_in_Huambo,_Angola_02.png",
+      "creator": "Barry Reed",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/ploceus-temporalis/ploceus-temporalis_b0b75227a75a.png",
+      "scientific_name": "Ploceus temporalis",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Bocage%27s_Weaver_Ploceus_temporalis_in_Huambo,_Angola_01.png",
+      "creator": "Barry Reed",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/ploceus-subpersonatus/ploceus-subpersonatus_27653a1ecf44.jpg",
+      "scientific_name": "Ploceus subpersonatus",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Loango_Weaver_iNaturalist.jpg",
+      "creator": "(c) Lucy Keith-Diagne, some rights reserved (CC BY)",
+      "license": "CC BY 4.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/tauraco-erythrolophus/tauraco-erythrolophus_c1fa497fb0f3.jpg",
+      "scientific_name": "Tauraco erythrolophus",
+      "source_url": "https://commons.wikimedia.org/wiki/File:R%C3%B6dkronad_turako.jpg",
+      "creator": "This image was produced by me, David Castor (user:dcastor). The pictures I submit to the Wikipedia Project are released to the public domain. This gives you the right to use them in any way you like, without any kind of notification. This said, I would still appreciate to be mentioned as the originator whenever you think it complies well with your use of the picture. A message to me  about how it has been used would also be welcome. You are obviously not required to respond to these wishes of mine, just in a friendly manner encouraged to. (All my photos are placed in Category:Images by David Castor or a subcategory thereof.)",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/tauraco-erythrolophus/tauraco-erythrolophus_d454c757f6c6.jpg",
+      "scientific_name": "Tauraco erythrolophus",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Red_Crested_Turaco.jpg",
+      "creator": "Charles Patrick Ewing",
+      "license": "CC BY 2.0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "test/tauraco-erythrolophus/tauraco-erythrolophus_be2b05da19de.jpg",
+      "scientific_name": "Tauraco erythrolophus",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Red_Crested_Turaco-1.jpg",
+      "creator": "Stevengotz",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/tauraco-erythrolophus/tauraco-erythrolophus_f2e66c669055.jpg",
+      "scientific_name": "Tauraco erythrolophus",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Turaco-bird-leipzig-zoo.jpg",
+      "creator": "Cat Lee Ball",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/phyllastrephus-fulviventris/phyllastrephus-fulviventris_ebc5ac8e56b9.jpeg",
+      "scientific_name": "Phyllastrephus fulviventris",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.126303_2_-_Phyllastrephus_fulviventris_(Cabanis,_1876)_-_Pycnonotidae_-_bird_skin_specimen.jpeg",
+      "creator": "Cabanis, 1876",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/phyllastrephus-fulviventris/phyllastrephus-fulviventris_c421c1bf8f17.jpeg",
+      "scientific_name": "Phyllastrephus fulviventris",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.126303_1_-_Phyllastrephus_fulviventris_(Cabanis,_1876)_-_Pycnonotidae_-_bird_skin_specimen.jpeg",
+      "creator": "Cabanis, 1876",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "test/chlorocichla-falkensteini/chlorocichla-falkensteini_fb45e95b0c1c.jpeg",
+      "scientific_name": "Chlorocichla falkensteini",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.92599_2_-_Chlorocichla_falkensteini_Reichenow,_1874_-_Pycnonotidae_-_bird_skin_specimen.jpeg",
+      "creator": "Reichenow, 1874",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/chlorocichla-falkensteini/chlorocichla-falkensteini_847d2cba8042.jpeg",
+      "scientific_name": "Chlorocichla falkensteini",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.92600_2_-_Chlorocichla_falkensteini_Reichenow,_1874_-_Pycnonotidae_-_bird_skin_specimen.jpeg",
+      "creator": "Reichenow, 1874",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/chlorocichla-falkensteini/chlorocichla-falkensteini_cbe135f00046.jpeg",
+      "scientific_name": "Chlorocichla falkensteini",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.92598_2_-_Chlorocichla_falkensteini_Reichenow,_1874_-_Pycnonotidae_-_bird_skin_specimen.jpeg",
+      "creator": "Reichenow, 1874",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/chlorocichla-falkensteini/chlorocichla-falkensteini_a2baac6457db.jpeg",
+      "scientific_name": "Chlorocichla falkensteini",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.92599_1_-_Chlorocichla_falkensteini_Reichenow,_1874_-_Pycnonotidae_-_bird_skin_specimen.jpeg",
+      "creator": "Reichenow, 1874",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/chlorocichla-falkensteini/chlorocichla-falkensteini_bbfbffd244d7.jpeg",
+      "scientific_name": "Chlorocichla falkensteini",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.92603_1_-_Chlorocichla_falkensteini_Reichenow,_1874_-_Pycnonotidae_-_bird_skin_specimen.jpeg",
+      "creator": "Reichenow, 1874",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "val/nicator-vireo/nicator-vireo_cd649e5da434.jpeg",
+      "scientific_name": "Nicator vireo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.126336_2_-_Nicator_vireo_Cabanis,_1876_-_Pycnonotidae_-_bird_skin_specimen.jpeg",
+      "creator": "Cabanis, 1876",
+      "license": "CC0",
+      "rights_verified": "yes"
+    },
+    {
+      "path": "train/nicator-vireo/nicator-vireo_7cfd5f4170ad.jpeg",
+      "scientific_name": "Nicator vireo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.AVES.126336_1_-_Nicator_vireo_Cabanis,_1876_-_Pycnonotidae_-_bird_skin_specimen.jpeg",
+      "creator": "Cabanis, 1876",
+      "license": "CC0",
+      "rights_verified": "yes"
+    }
+  ],
+  "total_downloaded": 45,
+  "total_species_ok": 23
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "bird_id": "0e90b851-8cf9-538e-8fca-07fd276f4276",
+    "title": "Canto - série de notas agudas",
+    "description": "Gravação de canto da Felosa de Laura (Phylloscopus laurae).",
+    "credit": "Nome do gravador (fonte)",
+    "license": "cc-by",
+    "source_url": "https://...página-original...",
+    "file_path": "/caminho/para/phylloscopus-laurae-song.mp3",
+    "mime_type": "audio/mpeg",
+    "is_primary": true,
+    "sort_order": 0
+  }
+]
